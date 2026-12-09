@@ -3,607 +3,245 @@
 <head>
 <meta charset="utf-8">
 <title>djudju</title>
-<meta name="claude:search" content="Page bio personnelle en style manga d'horreur. Deux mains ouvrent un rideau noir sur un visage qui se transforme en monstre, puis le profil apparaît avec des liens Discord et Spotify et un lecteur de musique. Aussi appelée page de liens ou link in bio.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="description" content="djudju19">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@900&family=Grenze:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=Cinzel:wght@500;700&display=swap">
 <style>
-/* VOICE occasion, horreur manga
-   IDEA une case de manga : des mains écartent le noir et il te regarde
-   PICTURE le personnage, qui passe d'humain à monstre
-   COLOUR noir d'encre, blanc os, rouge sang
-   TYPE Grenze Gotisch + Grenze
-   LAYOUT lui au centre, puis à gauche avec le profil à droite ; l'un sur l'autre sur téléphone */
-:root{color-scheme:dark;--ink:#050506;--bone:#efede6;--red:#e3122d}
-*{box-sizing:border-box;min-width:0}
-html{height:100%;overflow-x:hidden}
-body{margin:0;position:relative;overflow:hidden;background:var(--ink);color:var(--bone);font:400 18px/1.3 Grenze,Georgia,serif}
-canvas{position:absolute;top:0;left:0;width:100%;pointer-events:none}
-#bug{z-index:5}
-a,button{color:inherit;font:inherit;-webkit-tap-highlight-color:transparent}
-button{cursor:pointer}
-:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+:root{--ink:#000;--paper:#f2f2f0;--dim:#a7a7a4;--rec:#ff2b2b;--go:cubic-bezier(.16,1,.3,1);--bar:0px}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:var(--ink);color:var(--paper);font:500 15px/1.3 Archivo,"Helvetica Neue",Arial,sans-serif;touch-action:none;-webkit-tap-highlight-color:transparent}
+button,a{font:inherit;color:inherit;touch-action:manipulation}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid var(--paper);outline-offset:4px}
+.caps{text-transform:uppercase;letter-spacing:.32em;font-weight:800;font-size:11px}
 
-main{position:absolute;z-index:2;display:grid;align-content:center;justify-items:center;gap:15px;transform:translate(-50%,0) translate(var(--tx,0px),var(--ty,0px)) scale(var(--k,1));transform-origin:50% 0}
-main[inert]{visibility:hidden}
-main>*{animation:drop .7s cubic-bezier(.2,1.5,.4,1) both}
-main>:nth-child(2){animation-delay:.75s}
-main>:nth-child(3){animation-delay:.95s}
-main>:nth-child(4){animation-delay:1.15s}
-main[inert]>*,main[inert] .l{animation:none}
-@keyframes drop{0%{opacity:0;transform:translateY(-46px) skewX(14deg)}45%{opacity:1;transform:translateY(8px) skewX(-7deg)}100%{transform:none}}
+/* ---------- le clip en fond ---------- */
+#film{position:fixed;inset:0;overflow:hidden;filter:blur(22px) brightness(.5) contrast(1.1);transform:scale(1.15);transition:filter 1.6s var(--go),transform 2.2s var(--go)}
+.in #film{filter:grayscale(1) contrast(1.08) brightness(.92);transform:scale(1)}
+/* le cadre visible du clip ; le lecteur dépasse en haut et en bas pour cacher les boutons YouTube */
+#box{position:absolute;left:50%;top:50%;width:max(100vw,100vh*2.39);height:max(100vh,100vw/2.39);transform:translate(-50%,-50%) scale(1.06);overflow:hidden;transition:width 1.8s var(--go),height 1.8s var(--go),transform 1.8s var(--go)}
+#poster{position:absolute;inset:0;background:url(https://i.ytimg.com/vi/Y8bGgdP_uDk/hqdefault.jpg) center/cover;filter:grayscale(1)}
+#yt{position:absolute;left:0;top:-110px;width:100%;height:calc(100% + 220px);border:0;pointer-events:none;opacity:0;transition:opacity 1s}
+/* écran large (PC) : une fois entré, le clip se voit en entier, bandes noires comme au cinéma */
+@media(min-aspect-ratio:13/10){
+  .in #box{width:min(100vw,100vh*2.39);height:min(100vh,100vw/2.39);transform:translate(-50%,-50%)}
+}
+#yt.on{opacity:1}
+/* grain, vignette, ombre pour lire */
+#grain{position:fixed;inset:-50%;width:200%;height:200%;pointer-events:none;opacity:.13;mix-blend-mode:overlay;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.4 -.2'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");animation:grain .5s steps(4) infinite}
+@keyframes grain{25%{transform:translate(-3%,2%)}50%{transform:translate(2%,-3%)}75%{transform:translate(-2%,-1%)}}
+#shade{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 42%,transparent 40%,rgba(0,0,0,.55) 100%),linear-gradient(to top,rgba(0,0,0,.92),rgba(0,0,0,.6) 34%,transparent 64%);opacity:.55;transition:opacity 1.2s}
+.in #shade{opacity:1}
+/* bandes noires cinéma */
+.bar{position:fixed;left:0;right:0;height:var(--bar);background:var(--ink);z-index:4;pointer-events:none;transition:height 1.3s var(--go)}
+.bar.t{top:0}.bar.b{bottom:0}
+.in{--bar:min(6.5vh,54px)}
 
-h1{position:relative;margin:0;font:900 var(--fs,150px)/.78 "Grenze Gotisch",Grenze,serif;padding-bottom:.12em;white-space:nowrap}
-main>h1{animation:boil .45s steps(1) infinite}
-@keyframes boil{0%{filter:url(#b0)}33%{filter:url(#b1)}66%{filter:url(#b2)}}
-.l{position:relative;display:inline-block;animation:claw .5s cubic-bezier(.2,1.6,.4,1) both,twitch 3.1s steps(1) infinite;animation-delay:calc(var(--i)*.1s),calc(var(--i)*-.83s)}
-@keyframes claw{0%{opacity:0;scale:2.6;rotate:calc((var(--i) - 2.5)*22deg);color:var(--red)}60%{opacity:1;scale:.86;color:var(--red)}100%{scale:1;rotate:0deg}}
-@keyframes twitch{0%,100%{transform:none}12%{transform:translateY(-3px) rotate(-2deg)}24%{transform:translateY(2px) rotate(1deg)}40%{transform:translateY(-1px) rotate(3deg)}55%{transform:none}70%{transform:translateY(4px) rotate(-1deg)}85%{transform:translateY(-4px) rotate(2deg)}}
-.l b{display:inline-block;font-weight:inherit;transition:color .25s,transform .25s}
-.l.x b{color:var(--red);transform:scaleY(-1);transition:none}
-.l:hover b{color:var(--red);transform:translateY(.08em) scaleY(1.22)}
-.drip{position:absolute;width:6px;height:var(--h,44px);border-radius:3px 3px 6px 6px;background:var(--red);transform-origin:top;animation:drip var(--d,4s) ease-in infinite;animation-delay:var(--w,0s)}
-.drip::after{content:"";position:absolute;left:-2px;bottom:-4px;width:10px;height:12px;border-radius:50% 50% 50% 50%/65% 65% 40% 40%;background:inherit}
-@keyframes drip{0%{transform:scaleY(0);opacity:1}55%{transform:scaleY(1);opacity:1}75%{transform:scaleY(1) translateY(6px);opacity:1}100%{transform:scaleY(1) translateY(60px);opacity:0}}
+/* ---------- l'entrée : un viseur de caméra ---------- */
+#gate{position:fixed;inset:0;width:100%;display:grid;place-items:center;z-index:3}
+#gate:focus-visible{outline-offset:-10px}
+.frame{position:absolute;inset:max(22px,4vmin);transition:inset 1.1s cubic-bezier(.7,0,.2,1),opacity .6s .4s}
+.frame i{position:absolute;width:clamp(26px,5vmin,46px);height:clamp(26px,5vmin,46px);border:0 solid var(--paper)}
+.frame i:nth-child(1){left:0;top:0;border-width:2px 0 0 2px}.frame i:nth-child(2){right:0;top:0;border-width:2px 2px 0 0}
+.frame i:nth-child(3){left:0;bottom:0;border-width:0 0 2px 2px}.frame i:nth-child(4){right:0;bottom:0;border-width:0 2px 2px 0}
+.rec{position:absolute;left:clamp(34px,6vmin,58px);top:clamp(30px,5.5vmin,52px);display:flex;align-items:center;gap:9px}
+.rec::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--rec);animation:blink 1.2s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.tc{position:absolute;right:clamp(34px,6vmin,58px);top:clamp(30px,5.5vmin,52px);font-variant-numeric:tabular-nums}
+.meta{position:absolute;left:0;right:0;bottom:clamp(30px,5.5vmin,52px);display:flex;justify-content:space-between;padding:0 clamp(34px,6vmin,58px);color:var(--dim)}
+.cross{position:absolute;left:50%;top:50%;width:22px;height:22px;transform:translate(-50%,-50%);opacity:.0}
+.word{display:grid;justify-items:center;gap:14px;transition:opacity .4s,transform 1s var(--go),letter-spacing 1s var(--go)}
+.word b{font:500 clamp(30px,min(9vw,8vh),58px)/1 Cinzel,Georgia,serif;letter-spacing:.34em;margin-right:-.34em;transition:letter-spacing .5s var(--go)}
+#gate:hover .word b{letter-spacing:.44em}
+.word small{color:var(--dim)}
+.in #gate{pointer-events:none;visibility:hidden;transition:visibility 0s 1.3s}
+.in .frame{inset:-12vmin;opacity:0}
+.in .word{opacity:0;transform:scale(1.25)}
 
-.sub{display:flex;align-items:center;justify-content:center;gap:12px;margin:0;font-size:22px;min-height:29px}
-.sub svg{flex:none;width:17px;height:15px;fill:var(--red);animation:beat 1.1s infinite}
-@keyframes beat{0%,40%,100%{transform:none}12%{transform:scale(1.5)}26%{transform:scale(1.15)}32%{transform:scale(1.4)}}
-#say::after{content:"";display:inline-block;width:2px;height:.9em;margin-left:3px;vertical-align:-.1em;background:var(--red);animation:caret .8s steps(1) infinite}
-@keyframes caret{50%{opacity:0}}
-
-.links{display:flex;gap:12px;max-width:100%}
-.links a{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;width:152px;height:60px;padding-bottom:5px;background:linear-gradient(var(--red),var(--red)) 0 0/100% 0 no-repeat,linear-gradient(#b9b6ab,#efede6 35%);color:var(--ink);border-radius:12px 12px 34px 34px/10px 10px 26px 26px;text-decoration:none;font-weight:600;font-size:20px;transition:background-size .35s,color .2s,rotate .15s}
-.links a:hover,.links a:active{background-size:100% 100%,auto;color:#fff;animation:shake .28s linear infinite}
-@keyframes shake{25%{rotate:-2.5deg}75%{rotate:2.5deg}}
-.links svg{width:24px;height:24px;fill:currentColor}
-
-.play{width:100%}
-.tabs{display:grid;grid-template-columns:1fr 1fr 48px;gap:8px;margin-bottom:8px}
-.tabs button{display:flex;align-items:center;justify-content:center;gap:10px;min-height:46px;padding:4px 8px;background:var(--ink);border:2px solid #74716a;border-radius:10px;font-weight:600;transition:border-color .15s,transform .15s}
-.tabs button:hover{border-color:var(--bone);transform:translateY(-2px)}
-.tabs button[aria-pressed=true]{border-color:var(--red);background:#3a0710}
-.tabs svg{width:22px;height:22px;fill:currentColor}
-.tabs i{display:none;width:18px;height:18px;background:linear-gradient(var(--bone),var(--bone)) 0 100%/4px 40%,linear-gradient(var(--bone),var(--bone)) 7px 100%/4px 80%,linear-gradient(var(--bone),var(--bone)) 14px 100%/4px 55%;background-repeat:no-repeat;animation:eq .7s ease-in-out infinite alternate}
-.on button[aria-pressed=true] i{display:block}
-@keyframes eq{0%{background-size:4px 30%,4px 95%,4px 45%}50%{background-size:4px 90%,4px 40%,4px 100%}100%{background-size:4px 50%,4px 80%,4px 25%}}
-#slot{height:80px;border-radius:12px;overflow:hidden}
+/* ---------- le profil ---------- */
+main{position:fixed;left:50%;bottom:calc(var(--bar) + max(18px,env(safe-area-inset-bottom)));width:min(100% - 32px,460px);transform:translateX(-50%) scale(var(--k,1));transform-origin:50% 100%;display:grid;gap:12px;justify-items:center;visibility:hidden;z-index:2;text-align:center}
+.in main{visibility:visible}
+main::before{content:"";position:absolute;inset:-14% -22% -6%;z-index:-1;background:radial-gradient(closest-side,rgba(0,0,0,.72),rgba(0,0,0,.45) 55%,transparent);opacity:0;transition:opacity 1.4s .4s}
+.in main::before{opacity:1}
+h1,.kick,.say{text-shadow:0 2px 18px rgba(0,0,0,.85),0 0 2px rgba(0,0,0,.6)}
+.kick{color:var(--paper);opacity:0}
+h1{font:700 clamp(56px,min(21vw,16vh),128px)/.9 Cinzel,Georgia,serif;letter-spacing:.06em;margin-right:-.06em;white-space:nowrap}
+h1 span{display:inline-block;opacity:0}
+.in .kick{animation:rise 1s 1.2s var(--go) forwards}
+.in h1 span{animation:focus 1.4s calc(.6s + var(--n)*.09s) var(--go) forwards}
+@keyframes focus{0%{opacity:0;filter:blur(14px);transform:scale(1.5)}100%{opacity:1;filter:blur(0);transform:none}}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.say{min-height:1.3em;color:var(--dim);margin:-2px 0 6px}
+.say::after{content:"";display:inline-block;width:.5em;height:2px;background:currentColor;margin-left:3px;vertical-align:.2em;animation:blink 1s steps(1) infinite}
+.row{width:100%;opacity:0}
+.in .row{animation:rise .9s var(--d) var(--go) forwards}
+.links{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.links a{display:flex;align-items:center;justify-content:center;gap:10px;height:50px;border:1px solid rgba(242,242,240,.7);text-decoration:none;background:rgba(0,0,0,.35);transition:background .25s,color .25s}
+.links a:hover,.links a:focus-visible{background:var(--paper);color:var(--ink);outline:0}
+.links svg{width:19px;fill:currentColor}
+#tabs{display:grid;grid-template-columns:1fr 1fr 50px;gap:10px}
+#tabs button{height:50px;padding:0 12px;text-align:left;border-bottom:1px solid rgba(242,242,240,.35);min-width:0;background:rgba(0,0,0,.35)}
+#tabs button:hover{background:rgba(242,242,240,.12)}
+#tabs b,#tabs small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tabs b{font:700 15px/1.2 Cinzel,Georgia,serif;letter-spacing:.06em}
+#tabs small{font-size:12px;color:var(--dim)}
+#tabs [aria-pressed=true]{border-bottom:2px solid var(--paper)}
+#pp{padding:0!important;display:grid;place-items:center}
+#pp svg{width:18px;fill:currentColor}
+#pp:disabled{opacity:.4}
+#slot{height:80px;border-radius:12px;overflow:hidden;background:#141414;filter:grayscale(1) contrast(1.05)}
 #slot iframe{display:block;width:100%;height:80px;border:0}
-
-#gate{position:fixed;z-index:4;left:50%;bottom:max(3vh,18px);width:290px;height:112px;margin-left:-145px;padding:0;border:0;background:none;animation:rise .6s 2.1s cubic-bezier(.2,1.5,.4,1) both;scale:var(--g,1);transform-origin:50% 100%}
-@keyframes rise{from{opacity:0;transform:translateY(50px) scale(.5)}}
-#gate>span{position:absolute;inset:0;animation:throb 1.25s infinite}
-@keyframes throb{0%,45%,100%{transform:none}14%{transform:scale(1.07)}28%{transform:scale(1.01)}34%{transform:scale(1.045)}}
-#gate svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-#gate .jaw{transition:transform .22s cubic-bezier(.3,1.7,.5,1)}
-#gate .up{transform:translateY(-12px);animation:snapU 4.2s 4s infinite}
-#gate .dn{transform:translateY(12px);animation:snapD 4.2s 4s infinite}
-@keyframes snapU{0%,90%,100%{transform:translateY(-12px)}94%{transform:translateY(12px)}}
-@keyframes snapD{0%,90%,100%{transform:translateY(12px)}94%{transform:translateY(-12px)}}
-#gate:hover .up{animation:none;transform:translateY(-27px)}
-#gate:hover .dn{animation:none;transform:translateY(27px)}
-#gate em{position:absolute;inset:0;display:grid;place-items:center;padding-bottom:6px;font:900 48px/1 "Grenze Gotisch",Grenze,serif;color:#ff2a45;-webkit-text-stroke:7px #1c0207;paint-order:stroke fill;animation:twitch 1.1s steps(1) infinite;transition:font-size .2s,color .2s}
-#gate:hover em{font-size:60px;color:#fff}
-#gate .drip{top:93px;z-index:-1}
-#gate.bite{pointer-events:none;animation:gone .6s both}
-#gate.bite .up{animation:none;transform:translateY(16px)}
-#gate.bite .dn{animation:none;transform:translateY(-16px)}
-@keyframes gone{0%{opacity:1}35%{opacity:1;transform:scale(1.25)}100%{opacity:0;transform:scale(.2,.02);visibility:hidden}}
-
-dialog{width:min(420px,calc(100% - 32px));background:var(--ink);color:var(--bone);border:3px solid var(--bone);border-radius:18px;padding:26px;text-align:center}
-dialog[open]{animation:drop .5s cubic-bezier(.2,1.5,.4,1)}
-dialog::backdrop{background:#000c}
-dialog h2{margin:0;font:900 42px/1 "Grenze Gotisch",Grenze,serif;animation:boil .45s steps(1) infinite}
-dialog p{margin:14px 0 22px;color:#bdbab2;overflow-wrap:anywhere}
-dialog div{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-dialog a,dialog button{display:grid;place-items:center;min-height:48px;border:2px solid var(--bone);border-radius:12px;background:none;text-decoration:none;font-weight:600}
-dialog a{background:var(--red);border-color:var(--red);color:#fff}
-@media(max-width:759px){main{gap:11px}.links a{width:138px;height:54px}}
-@media(max-width:359px){.tabs i{display:none!important}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.drip{display:none}}
+#smoke{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+/* téléphone couché */
+@media(max-height:480px) and (min-aspect-ratio:13/10){
+  main{width:min(100% - 48px,860px);grid-template-columns:1fr 1fr;gap:8px 28px;align-items:center}
+  .kick{grid-column:1}h1{grid-column:1;font-size:min(10vw,24vh)}.say{grid-column:1;margin:0}.links{grid-column:1}.mus{grid-column:2;grid-row:2/4}.mus.two{grid-row:4/6}.kick,h1{grid-row:auto}
+  .tc,.meta{display:none}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01s!important;transition-delay:0s!important}}
 </style>
 </head>
 <body>
-<canvas id="face" aria-hidden="true"></canvas>
-
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <filter id="b0" x="-10%" y="-10%" width="120%" height="130%"><feTurbulence baseFrequency=".035" numOctaves="2" seed="1"/><feDisplacementMap in="SourceGraphic" scale="7"/></filter>
-  <filter id="b1" x="-10%" y="-10%" width="120%" height="130%"><feTurbulence baseFrequency=".035" numOctaves="2" seed="5"/><feDisplacementMap in="SourceGraphic" scale="7"/></filter>
-  <filter id="b2" x="-10%" y="-10%" width="120%" height="130%"><feTurbulence baseFrequency=".035" numOctaves="2" seed="9"/><feDisplacementMap in="SourceGraphic" scale="7"/></filter>
-  <path id="heart" d="M11 19C3 13 0 9 0 5.500C0 2 3 0 5.500 0C8 0 10 1.500 11 4C12 1.500 14 0 16.500 0C19 0 22 2 22 5.500C22 9 19 13 11 19Z"/>
-</svg>
+<div id="film" aria-hidden="true"><div id="box"><div id="poster"></div><div id="yt"></div></div></div>
+<div id="grain" aria-hidden="true"></div>
+<div id="shade" aria-hidden="true"></div>
+<div class="bar t"></div><div class="bar b"></div>
 
 <main id="main" inert>
+  <p class="kick caps">djudju19</p>
   <h1 id="name" aria-label="djudju"></h1>
-  <p class="sub"><svg viewBox="0 0 22 19" aria-hidden="true"><use href="#heart"/></svg><span id="say">djudju19</span><svg viewBox="0 0 22 19" aria-hidden="true"><use href="#heart"/></svg></p>
-  <nav class="links" aria-label="Mes comptes">
-    <a href="https://discord.com/users/1402286410698064012">
+  <p class="say caps" id="say" aria-live="polite"></p>
+  <nav class="links row" style="--d:1.5s" aria-label="Mes comptes">
+    <a href="https://discord.com/users/1402286410698064012" target="_blank" rel="noopener" class="caps">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.300 4.400A19.800 19.800 0 0 0 15.400 2.900l-.6 1.300a18.300 18.300 0 0 0-5.500 0l-.6-1.300a19.700 19.700 0 0 0-5 1.500C.5 9 -.3 13.600.1 18.100a19.900 19.900 0 0 0 6 3l1.300-2a13 13 0 0 1-1.900-.9l.4-.4a14.200 14.200 0 0 0 12.100 0l.4.4a12.300 12.300 0 0 1-1.900.9l1.300 2a19.800 19.800 0 0 0 6-3c.5-5.200-.8-9.700-3.500-13.700ZM8 15.300c-1.200 0-2.200-1.100-2.200-2.400s1-2.400 2.200-2.400 2.200 1.100 2.200 2.400-1 2.400-2.200 2.400Zm8 0c-1.200 0-2.200-1.100-2.200-2.400s1-2.400 2.200-2.400 2.200 1.100 2.200 2.400-1 2.400-2.200 2.400Z"/></svg>Discord</a>
-    <a href="https://open.spotify.com/user/31lojhqx3txx3yd4anyf4rzy6diy">
+    <a href="https://open.spotify.com/user/31lojhqx3txx3yd4anyf4rzy6diy" target="_blank" rel="noopener" class="caps">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 0a12 12 0 1 0 0 24 12 12 0 0 0 0-24Zm5.500 17.300a.75.75 0 0 1-1 .25c-2.800-1.700-6.400-2.100-10.600-1.150a.75.75 0 1 1-.33-1.460c4.600-1.050 8.500-.6 11.700 1.350.36.200.47.660.23 1.010Zm1.470-3.270a.94.94 0 0 1-1.290.31c-3.230-1.990-8.160-2.560-11.980-1.400a.94.94 0 1 1-.54-1.790c4.370-1.330 9.800-.69 13.500 1.590.44.270.58.850.31 1.290Zm.13-3.400C15.200 8.300 8.800 8.100 5.100 9.200a1.120 1.120 0 1 1-.65-2.150c4.250-1.290 11.300-1.040 15.800 1.600a1.120 1.120 0 1 1-1.150 1.980Z"/></svg>Spotify</a>
   </nav>
-  <section class="play" aria-label="Musique">
-    <div class="tabs" id="tabs">
-      <button type="button" data-i="0" aria-pressed="true">POPOPOP<i></i></button>
-      <button type="button" data-i="1" aria-pressed="false">Derek<i></i></button>
-      <button type="button" id="pp" aria-label="Lecture"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3l15 9-15 9z"/></svg></button>
-    </div>
-    <div id="slot"><div id="embed"></div></div>
-  </section>
+  <div class="row mus one" style="--d:1.62s" id="tabs"></div>
+  <div class="row mus two" style="--d:1.74s"><div id="slot"><div id="embed"></div></div></div>
 </main>
 
 <button id="gate" type="button" aria-label="Entrer">
-  <span>
-    <s class="drip" style="left:70px;--h:38px;--d:3.600s;--w:3s"></s><s class="drip" style="left:128px;--h:58px;--d:4.700s;--w:3.800s"></s><s class="drip" style="left:196px;--h:30px;--d:3.100s;--w:4.600s"></s>
-    <svg viewBox="0 0 290 112" aria-hidden="true">
-      <defs><clipPath id="gm"><path id="gp" d="M4 52L26 34L40 36L62 17L84 21L108 7L136 13L160 5L186 14L212 12L232 26L252 28L268 44L287 54L266 72L254 74L236 90L210 92L188 104L160 99L138 108L110 98L86 101L62 87L42 84L28 68Z"/></clipPath></defs>
-      <use href="#gp" fill="#1c0207" stroke="#050506" stroke-width="16" stroke-linejoin="round"/>
-      <use href="#gp" fill="#1c0207"/>
-      <g clip-path="url(#gm)" fill="#efede6" stroke="#050506" stroke-width="3" stroke-linejoin="round">
-        <path class="jaw up" d="M0 -30V30L14 48L30 30L46 52L62 28L78 49L96 26L114 53L132 24L150 50L168 25L186 54L204 27L220 49L236 29L252 51L268 31L282 46L290 30V-30Z"/>
-        <path class="jaw dn" d="M0 142V82L20 64L38 83L54 61L70 85L88 62L104 87L122 59L142 88L160 62L178 87L194 58L212 86L228 63L244 84L260 62L274 82L290 66V142Z"/>
-      </g>
-      <use href="#gp" fill="none" stroke="#e3122d" stroke-width="6" stroke-linejoin="round"/>
-    </svg>
-    <em aria-hidden="true">Entrer</em>
+  <span class="frame" aria-hidden="true"><i></i><i></i><i></i><i></i>
+    <span class="rec caps">Rec</span><span class="tc caps" id="tc">00:00:00:00</span>
+    <span class="meta caps"><span>djudju19</span><span>Prise 19</span></span>
   </span>
+  <span class="word"><b>Entrer</b><small class="caps">appuie pour lancer</small></span>
 </button>
-
-<dialog id="leave" aria-labelledby="lt">
-  <h2 id="lt">Tu pars déjà ?</h2>
-  <p id="lu"></p>
-  <div><a id="lg" target="_blank" rel="noopener">Visiter</a><button type="button" id="lc">Rester</button></div>
-</dialog>
-<canvas id="bug" aria-hidden="true"></canvas>
+<canvas id="smoke"></canvas>
 
 <script>
 {
-// ---------- À modifier : tes musiques et les phrases sous ton pseudo ----------
-const TRACKS = ['5f0TOjFP3c96TFHzKnx5ri', '7yEL2kbjIUl1ZuldvtNpIj'];
-const PHRASES = ['djudju19', 'il te regarde', 'DJUDJU', 'ne te retourne pas'];
+// ---------- À modifier ----------
+const NAME = 'djudju';
+const CLIP = { id: 'Y8bGgdP_uDk', from: 1, to: 20 }; // le clip en fond : de 1 s à 20 s, sans le son
+const TRACKS = [
+  { id: '5f0TOjFP3c96TFHzKnx5ri', title: 'POPOPOP', by: 'Gambi' },
+  { id: '7yEL2kbjIUl1ZuldvtNpIj', title: 'Derek', by: 'Werenoi' }
+];
+const PHRASES = ['il te regarde', 'djudju19', 'ne te retourne pas', 'bienvenue'];
 
-const $ = id => document.getElementById(id);
-const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
-const INK = '#050506', BONE = '#f4f2ec', RED = '#e3122d', TAU = Math.PI * 2;
-const lerp = (a, b, k) => a + (b - a) * k, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-const ease = k => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); };
-let seed = 1919;
-const rnd = (a = 0, b = 1) => { seed = seed * 16807 % 2147483647; return a + (b - a) * seed / 2147483647; };
-const mouse = { x: innerWidth / 2, y: innerHeight * .4 }, lamp = { ...mouse };
-let playing = false, entered = false, glitch = 0, start = null, tEnter = null, q0 = 1, m0 = 1, flick = -9, nextFlick = 1e9, turned = false;
+const $ = id => document.getElementById(id), TAU = Math.PI * 2, still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const rnd = (a, b) => a + Math.random() * (b - a);
+$('name').innerHTML = [...NAME].map((c, i) => `<span aria-hidden="true" style="--n:${i}">${c}</span>`).join('');
 
-// ---------- Sprites : œil, bouche à dents, iris ----------
-const SW = 360, SH = 290;
-const almond = (c, w, h) => { c.beginPath(); c.moveTo(-w, h * .2); c.bezierCurveTo(-w * .5, -h * 1.35, w * .45, -h * 1.35, w, -h * .02); c.bezierCurveTo(w * .5, h * 1.1, -w * .4, h * 1.25, -w, h * .2); c.closePath(); };
-const sprite = (k, paint) => { const s = document.createElement('canvas'); s.width = SW * k; s.height = SH * k; const c = s.getContext('2d'); c.scale(k, k); c.translate(SW / 2, SH / 2); c.lineCap = c.lineJoin = 'round'; paint(c); return s; };
-const shade = (c, a) => { const l = c.createLinearGradient(0, -80, 0, 70); l.addColorStop(0, `rgba(0,0,0,${a})`); l.addColorStop(.5, 'rgba(0,0,0,0)'); l.addColorStop(1, `rgba(0,0,0,${a * .5})`); c.fillStyle = l; c.fillRect(-180, -100, 360, 200); };
-const lids = c => { c.strokeStyle = BONE; for (let i = 0; i < 3; i++) { c.lineWidth = rnd(2, 4); const d = i * 8; c.beginPath(); c.moveTo(-138 + i * 5, -16 - d); c.bezierCurveTo(-70, -104 - d * .8, 60, -104 - d * .8, 140 - i * 6, -24 - d); c.stroke(); } };
-const eyeSprite = k => sprite(k, c => {
-  lids(c); almond(c, 130, 70); c.fillStyle = BONE; c.fill(); c.save(); c.clip(); c.strokeStyle = INK;
-  for (let i = 0; i < 18; i++) { const s = i % 2 ? 1 : -1; let x = s * 130, y = rnd(-38, 38); c.lineWidth = rnd(1, 2.4); c.beginPath(); c.moveTo(x, y); for (let j = 0; j < 5; j++) { x -= s * rnd(6, 15); y += rnd(-8, 8); c.lineTo(x, y); } c.stroke(); }
-  shade(c, .5); c.restore(); almond(c, 130, 70); c.strokeStyle = INK; c.lineWidth = 6; c.stroke();
-});
-// grosse bouche luisante qui remplace ses yeux
-const toothSprite = k => sprite(k, c => {
-  almond(c, 146, 96); c.fillStyle = INK; c.fill();
-  almond(c, 140, 88); const l = c.createLinearGradient(0, -80, 0, 90); l.addColorStop(0, '#9a9a9a'); l.addColorStop(.2, '#303030'); l.addColorStop(.8, '#181818'); l.addColorStop(1, '#7a7a7a'); c.fillStyle = l; c.fill();
-  // plis des lèvres
-  c.save(); c.clip(); for (let i = 0; i < 84; i++) { const a = i / 84 * TAU + rnd(-.03, .03), r = rnd(.8, .92), q = rnd(1, 1.12); c.strokeStyle = i % 4 ? INK : '#b8b8b8'; c.lineWidth = rnd(1, 2.6); c.beginPath(); c.moveTo(Math.cos(a) * 126 * r, Math.sin(a) * 74 * r); c.quadraticCurveTo(Math.cos(a + .05) * 128, Math.sin(a + .05) * 78, Math.cos(a) * 134 * q, Math.sin(a) * 84 * q); c.stroke(); } c.restore();
-  c.strokeStyle = '#fff'; c.lineWidth = 6; c.beginPath(); c.moveTo(-74, -62); c.quadraticCurveTo(-30, -86, 22, -82); c.moveTo(44, -76); c.lineTo(58, -70); c.moveTo(-40, 84); c.quadraticCurveTo(10, 92, 50, 70); c.stroke();
-  c.lineWidth = 2.4; c.beginPath(); c.moveTo(-96, -44); c.lineTo(-84, -54); c.moveTo(74, -62); c.lineTo(92, -48); c.moveTo(62, 66); c.lineTo(78, 56); c.stroke();
-  almond(c, 116, 60); c.fillStyle = INK; c.fill(); c.save(); c.clip();
-  for (const up of [-1, 1]) for (let x = -116; x < 112;) {
-    const w = rnd(17, 28), d = rnd(-5, 6), u = (x + w / 2) / 116, gum = 60 * (1 - u * u) * rnd(.62, .74) + 5;
-    c.beginPath(); c.moveTo(x + 3, up * 92); c.lineTo(x + 1, up * 15 + d); c.quadraticCurveTo(x + w / 2, d - up * 3, x + w - 3, up * 13 + d); c.lineTo(x + w - 5, up * 92); c.closePath();
-    const t = c.createLinearGradient(0, up * 60, 0, 0); t.addColorStop(0, '#777'); t.addColorStop(.45, '#fff'); t.addColorStop(1, '#bdbdbd'); c.fillStyle = t; c.fill(); c.strokeStyle = INK; c.lineWidth = 3; c.stroke();
-    // fêlures puis gencive
-    c.lineWidth = 1.3; c.beginPath(); let fx = x + w * rnd(.3, .7), fy = up * 8; c.moveTo(fx, fy); for (let j = 0; j < 4; j++) { fx += rnd(-3, 3); fy += up * rnd(5, 9); c.lineTo(fx, fy); } c.moveTo(x + w * .2, up * gum); c.lineTo(x + w * .26, up * (gum - 12)); c.moveTo(x + w * .75, up * gum); c.lineTo(x + w * .7, up * (gum - 9)); c.stroke();
-    c.beginPath(); c.moveTo(x - 1, up * 96); c.lineTo(x - 1, up * (gum - 7)); c.quadraticCurveTo(x + w / 2, up * (gum + 13), x + w + 1, up * (gum - 7)); c.lineTo(x + w + 1, up * 96); c.closePath(); c.fillStyle = '#4e4e4e'; c.fill(); c.lineWidth = 2.6; c.stroke();
-    c.strokeStyle = '#d0d0d0'; c.lineWidth = 2; c.beginPath(); c.moveTo(x + w * .35, up * (gum + 11)); c.lineTo(x + w * .6, up * (gum + 11)); c.stroke(); x += w;
-  }
-  c.strokeStyle = '#fff'; c.lineWidth = 1.6; for (const x of [-74, -38, 12, 58, 82]) { c.beginPath(); c.moveTo(x, -26); c.quadraticCurveTo(x + rnd(-6, 6), 0, x + rnd(-5, 5), 26); c.stroke(); }
-  c.restore();
-});
-const irisSprite = (k, red) => sprite(k, c => {
-  const l = c.createRadialGradient(0, 0, 8, 0, 0, 46); l.addColorStop(0, red ? '#ff5a4a' : '#fff'); l.addColorStop(1, red ? '#a00018' : '#8c8c8c');
-  c.fillStyle = l; c.strokeStyle = INK; c.lineWidth = 7; c.beginPath(); c.arc(0, 0, 44, 0, TAU); c.fill(); c.stroke();
-  for (let i = 0; i < 50; i++) { const a = i / 50 * TAU, r = rnd(20, 34); c.lineWidth = rnd(.8, 2.6); c.beginPath(); c.moveTo(Math.cos(a) * r, Math.sin(a) * r); c.lineTo(Math.cos(a) * 43, Math.sin(a) * 43); c.stroke(); }
-  c.fillStyle = INK; c.beginPath(); c.arc(0, 0, 14, 0, TAU); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.ellipse(-15, -17, 8, 5, -.7, 0, TAU); c.fill();
-});
-const EYES = [0, 1, 2].map(() => eyeSprite(1.6)), IRIS = [irisSprite(1.6, false), irisSprite(1.6, true)], TOOTH = [toothSprite(3.2), toothSprite(2.6)];
+// le profil rétrécit un peu si l'écran est trop bas
+const fit = () => { const m = $('main'); m.style.setProperty('--k', 1); const free = innerHeight * .9 - 20, h = m.offsetHeight; m.style.setProperty('--k', Math.min(1, free / h)); };
+addEventListener('resize', fit); document.fonts.ready.then(fit); fit();
 
-// ---------- Mise en page ----------
-const out = $('face'), bug = $('bug'), b = bug.getContext('2d');
-const scene = document.createElement('canvas'), g = scene.getContext('2d');
-let W, H, D, A, B, C, X0, band, edge = null, eyes = [], quality = 1, slow = 0;
-const sides = document.createElement('canvas');
-const layout = () => {
-  // flat : téléphone couché. Partout ailleurs, une colonne comme sur téléphone, au milieu de l'écran
-  const d = document.documentElement; W = d.clientWidth; H = Math.max(d.clientHeight, 300);
-  const flat = W > H * 1.1 && H < 520; C = flat ? W : Math.min(W, Math.max(H * .68, 430)); if (W - C < 120) C = W; X0 = (W - C) / 2;
-  D = Math.min(devicePixelRatio || 1, 2) * quality;
-  for (const k of [out, bug, scene, sides]) { k.width = W * D; k.height = H * D; }
-  for (const k of [out, bug]) k.style.height = H + 'px';
-  document.body.style.height = H + 'px';
-  for (const c of [b, g]) c.setTransform(D, 0, 0, D, 0, 0);
-  band = H * (flat ? .125 : .09);
-  // A = pendant l'entrée, B = une fois entré (z : échelle)
-  const fit = (H * .5 - band * .85) / 229, bz = Math.min(C / 410, H * .37 / 440);
-  A = { cx: W / 2, cy: H * .5, z: Math.min(C / 410, fit) };
-  if (A.z < fit) A.cy = Math.max(band + 229 * A.z, H * .44);
-  B = flat ? { cx: W * .25, cy: H * .5, z: Math.min(W * .25 / 315, fit), above: true } : { cx: W / 2, cy: band * .85 + 229 * bz, z: bz, fade: H * .455 };
-  // le profil rétrécit s'il manque de place
-  const m = $('main').style, cw = flat ? Math.min(W * .45, 520) : Math.min(C - 32, 470), top = flat ? band : H * .442, room = flat ? H - band * 2 : H * .553 - band, fs = Math.min(cw / 2.55, flat ? 110 : 150);
-  const need = fs * .9 + (flat ? 300 : 278), k = Math.min(flat ? 1 : clamp((C - 32) / cw, 1, 1.5), room / need);
-  m.left = (flat ? W * .735 : W / 2) + 'px'; m.top = top + 'px'; m.height = room / k + 'px'; m.width = cw + 'px'; m.setProperty('--k', k);
-  $('name').style.setProperty('--fs', fs + 'px'); $('gate').style.setProperty('--g', clamp(Math.min(H / 640, W / 330), .55, 1));
-  seed = 77; const over = C < W ? 34 : 0; eyes = [{ x: X0 + C * .52, y: band * .5, s: band * 1.25, a: .1, e: EYES[0], t: 5, px: 0, py: 0, lid: 0, rank: 0 }];
-  for (const r of [.72, .5, .34, .2]) for (let i = 0; i < 420; i++) {
-    const up = i % 2, s = band * r * rnd(.85, 1.15) * (up ? 1 : .85), x = rnd(X0 - over, X0 + C + over), d = rnd(-.05, 1) * (band - s * .25), y = up ? d : H - d;
-    if (eyes.every(e => Math.hypot(e.x - x, (e.y - y) * 1.75) > (e.s + s) * 1.02)) eyes.push({ x, y, s, a: rnd(-.5, .5), e: EYES[rnd(0, 3) | 0], t: rnd(1, 8), px: 0, py: 0, lid: 0, rank: rnd() });
-  }
-  edge = null; if (C < W) paintSides(); hatchSpiders(); resizeGL();
-};
-// ---------- Les côtés sur grand écran : bord déchiré et toiles ----------
-const web = (c, x, y, r, a0, a1, n) => {
-  const A = Array.from({ length: n }, (_, i) => [lerp(a0, a1, i / (n - 1)) + rnd(-.04, .04), r * rnd(.8, 1.15)]); c.beginPath();
-  for (const [a, l] of A) { c.moveTo(x, y); c.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); }
-  for (let k = 1; k < 10; k++) for (let i = 0; i < n - 1; i++) { if (rnd() < .08) continue; const f = (k / 10) ** 1.15, [a, l] = A[i], [p, q] = A[i + 1], x1 = x + Math.cos(a) * l * f, y1 = y + Math.sin(a) * l * f, x2 = x + Math.cos(p) * q * f, y2 = y + Math.sin(p) * q * f; c.moveTo(x1, y1); c.quadraticCurveTo(lerp((x1 + x2) / 2, x, .14), lerp((y1 + y2) / 2, y, .14), x2, y2); }
-  c.stroke();
-};
-const paintSides = () => {
-  const c = sides.getContext('2d'), X1 = X0 + C, P = []; c.setTransform(D, 0, 0, D, 0, 0); c.fillStyle = '#2b2b2b'; c.fillRect(0, 0, W, H);
-  for (const [x, dir] of [[0, 1], [W, -1]]) { const l = c.createLinearGradient(x, 0, x + dir * X0, 0); l.addColorStop(0, 'rgba(0,0,0,.85)'); l.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = l; c.fillRect(Math.min(x, x + dir * X0), 0, X0, H); }
-  c.strokeStyle = BONE; c.lineWidth = 1.7; const r = Math.min(X0 * 1.05, H * .46);
-  web(c, 0, 0, r, 0, Math.PI / 2, 7); web(c, W, 0, r, Math.PI / 2, Math.PI, 7); web(c, 0, H, r * .8, -Math.PI / 2, 0, 6); web(c, W, H, r * .8, Math.PI, Math.PI * 1.5, 6);
-  web(c, X0, H * .56, r * .62, Math.PI * .62, Math.PI * 1.4, 7); web(c, X1, H * .44, r * .62, -Math.PI * .4, Math.PI * .38, 7);
-  for (let y = -10; y <= H + 10; y += 9) P.push([X0 + rnd(-6, 5), y]); for (let y = H + 10; y >= -10; y -= 9) P.push([X1 + rnd(-5, 6), y]);
-  edge = new Path2D(); P.forEach(([x, y], i) => i ? edge.lineTo(x, y) : edge.moveTo(x, y)); edge.closePath(); c.fillStyle = INK; c.lineJoin = 'round'; c.strokeStyle = INK; c.lineWidth = 16; c.stroke(edge); c.fill(edge);
-};
-
-// ---------- Les yeux autour ----------
-const drawEyes = now => {
-  g.fillStyle = INK; g.beginPath();
-  for (const e of eyes) { g.moveTo(e.x + e.s * 1.4, e.y); g.ellipse(e.x, e.y, e.s * 1.4, e.s * .95, 0, 0, TAU); } g.fill();
-  for (const e of eyes) {
-    e.lid = still ? 1 : e.lid + ((now - start > e.rank * 1.6 ? 1 : 0) - e.lid) * .12; let o = e.lid;
-    if (!still) { if (now > e.t + .24) e.t = now + rnd(2, 9); const k = (now - e.t) / .24; if (k > 0) o *= Math.abs(1 - 2 * k); }
-    if (o < .04) continue;
-    const z = e.s / 130; g.save(); g.translate(e.x, e.y); g.rotate(e.a); g.scale(z, z * o); g.drawImage(e.e, -SW / 2, -SH / 2, SW, SH);
-    const dx = mouse.x - e.x, dy = mouse.y - e.y, l = Math.hypot(dx, dy) || 1, f = Math.min(1, l / 200), c = Math.cos(-e.a), s = Math.sin(-e.a);
-    e.px += ((dx * c - dy * s) / l * 62 * f - e.px) * .16; e.py += ((dx * s + dy * c) / l * 24 * f - e.py) * .16;
-    almond(g, 126, 66); g.clip(); g.drawImage(IRIS[playing ? 1 : 0], e.px - SW / 2, e.py - SH / 2, SW, SH); g.restore();
-  }
-};
-
-// ---------- Le personnage : deux formes (humain, monstre) mélangées, tête penchée ----------
-const SHAPES = {
-  head: [[-340, -340, -100, -340, 100, -340, 300, -340, 260, -200, 190, -120, 168, -50, 158, 0, 140, 46, 112, 98, 104, 130, 114, 168, 62, 204, 36, 218, 10, 220, -16, 230, -60, 250, -200, 250, -340, 260, -340, 60, -340, -140, -340, -340], [-340, -340, -100, -340, 100, -340, 300, -340, 260, -200, 190, -150, 172, -84, 146, -20, 174, 22, 140, 56, 110, 82, 124, 112, 112, 152, 114, 196, 64, 220, 14, 238, -60, 260, -200, 260, -340, 270, -340, 60, -340, -140, -340, -340]],
-  nose: [[8, 16, 16, 10, 22, 20, 24, 50, 30, 80, 32, 98, 22, 104, 10, 108, -2, 107, -10, 106, -30, 108, -36, 94, -30, 82, -14, 58, -2, 40, 8, 16], [-52, -8, -36, -30, 10, -22, 34, 2, 40, 20, 38, 44, 32, 56, 20, 70, 8, 70, 2, 104, -14, 98, -24, 48, -26, 30, -34, 8, -44, 0, -52, -8]],
-  wedge: [[74, -10, 48, 20, 54, 60, 46, 92, 40, 108, 26, 112, 18, 118, 40, 140, 60, 148, 74, 134, 72, 112, 60, 90, 56, 60, 52, 30, 58, 8, 74, -10], [62, -10, 50, 20, 56, 60, 58, 84, 54, 100, 44, 112, 34, 126, 60, 122, 96, 126, 114, 136, 104, 110, 92, 92, 90, 70, 84, 40, 74, 10, 62, -10]],
-  lips: [[-70, 68, -60, 92, -44, 112, -24, 118, -12, 114, 0, 126, 6, 138, 22, 144, 36, 164, 54, 156, 36, 184, 6, 198, -16, 186, -46, 168, -64, 120, -70, 68], [-48, -2, -38, 30, -20, 84, 4, 116, 14, 134, 32, 132, 48, 146, 66, 146, 84, 152, 100, 138, 84, 176, 40, 184, 4, 168, -46, 138, -62, 60, -48, -2]]
-};
-const trace = (n, m) => { const [P, Q] = SHAPES[n], v = i => lerp(P[i], Q[i], m); g.beginPath(); g.moveTo(v(0), v(1)); for (let i = 2; i < P.length; i += 6) g.bezierCurveTo(v(i), v(i + 1), v(i + 2), v(i + 3), v(i + 4), v(i + 5)); g.closePath(); };
-const slit = (L, w) => { g.beginPath(); g.moveTo(-L, 0); g.bezierCurveTo(-L * .55, -w * 1.2, L * .35, -w * 1.35, L, 0); g.bezierCurveTo(L * .4, w * 1.15, -L * .5, w * 1.1, -L, 0); g.closePath(); };
-const ORBS = [{ h: [-25, -69, 70, 25, .95], m: [10, -92, 78, 1.1] }, { h: [78, 72, 43, 17, 1.04], m: [90, 40, 52, 1.36] }];
-// ---------- Détails du dessin, préparés une seule fois ----------
-seed = 4242;
-const lines = fn => { const p = new Path2D(); fn(p); return p; };
-const PORES = lines(p => { for (let i = 0; i < 240; i++) { const x = rnd(-112, 150), y = rnd(-215, 225), r = rnd(.5, 1.5); p.moveTo(x + r, y); p.arc(x, y, r, 0, TAU); } });
-const HATCH = lines(p => { // ombres croisées : sous le rideau, tempe, joue, menton, cou
-  for (let i = 0; i < 44; i++) { const y = -140 + i * 8.4, n = rnd(14, 40); p.moveTo(-118, y); p.lineTo(-118 + n, y + n * .42); }
-  for (let i = 0; i < 34; i++) { const u = i / 33, x = lerp(-84, 130, u), y = -222 + Math.abs(u - .58) * 130, n = rnd(16, 38); p.moveTo(x, y); p.lineTo(x - 5, y + n); }
-  for (let i = 0; i < 24; i++) { const u = i / 23, x = lerp(152, 108, u), y = lerp(-40, 150, u), n = rnd(16, 34); p.moveTo(x, y); p.quadraticCurveTo(x - n * .5, y + 2, x - n, y + 12); }
-  for (let i = 0; i < 20; i++) { const x = -18 + i * 6; p.moveTo(x, 218 - i * 1.3); p.quadraticCurveTo(x - 4, 208 - i, x + 3, 198 - i * 1.6); }
-});
-const NECK = lines(p => { for (let k = 0; k < 4; k++) { p.moveTo(-92 + k * 30, 250); p.bezierCurveTo(-82 + k * 26, 340, -98 + k * 34, 430, -104 + k * 38, 640); } for (let i = 0; i < 60; i++) { const y = 256 + i * 7, n = rnd(12, 46); p.moveTo(46, y); p.lineTo(46 - n, y + n * .3); if (i % 2) { p.moveTo(-112, y); p.lineTo(-112 + n * .6, y + 8); } } });
-const VEINS = lines(p => { const go = (x, y, a, n, w) => { p.moveTo(x, y); for (let i = 0; i < n; i++) { a += rnd(-.55, .55); x += Math.cos(a) * 9; y += Math.sin(a) * 9; p.lineTo(x, y); if (w && rnd() < .34) { go(x, y, a + (rnd() < .5 ? -.8 : .8), 4, 0); p.moveTo(x, y); } } }; for (let i = 0; i < 13; i++) { const a = i / 13 * TAU; go(10 + Math.cos(a) * 58, -92 + Math.sin(a) * 84, a, 6, 1); } for (let i = 0; i < 6; i++) go(-62 + i * 4, 60 + i * 24, 2.6 + i * .15, 5, 1); go(118, -40, -1.2, 9, 1); go(60, -200, 1.4, 6, 1); });
-const FOLDS = lines(p => { // rides autour des bouches et du sourire
-  for (let k = 0; k < 5; k++) { const q = 1 + k * .11; for (let j = 0; j < 3; j++) { const a = rnd(0, TAU); p.moveTo(10 + Math.cos(a) * 57 * q * .9, -92 + Math.sin(a) * 84 * q); p.ellipse(10, -92, 57 * q * .95, 84 * q, -.44, a + .44, a + .44 + rnd(.35, .9)); } }
-  for (let k = 1; k < 6; k++) { p.moveTo(-52 - k * 6, 8 + k * 9); p.bezierCurveTo(-66 - k * 6, 70 + k * 4, -50 - k * 4, 140 + k * 3, -6 + k * 3, 174 + k * 7); }
-  for (let k = 0; k < 5; k++) { p.moveTo(60 + k * 10, -2 - k * 10); p.quadraticCurveTo(96 + k * 4, -42 - k * 7, 134 - k * 2, -12 - k * 14); p.moveTo(122 + k * 5, 62 + k * 4); p.quadraticCurveTo(116, 84 + k * 8, 90 + k * 2, 100 + k * 8); }
-});
-const STITCH = lines(p => { const s = (x0, y0, cx, cy, x1, y1, n) => { p.moveTo(x0, y0); p.quadraticCurveTo(cx, cy, x1, y1); for (let i = 0; i < n; i++) { const t = (i + .5) / n, u = 1 - t, x = u * u * x0 + 2 * u * t * cx + t * t * x1, y = u * u * y0 + 2 * u * t * cy + t * t * y1, a = Math.atan2(y1 - y0, x1 - x0) + 1.57 + rnd(-.25, .25); p.moveTo(x - Math.cos(a) * 7, y - Math.sin(a) * 7); p.lineTo(x + Math.cos(a) * 7, y + Math.sin(a) * 7); } }; s(-64, -26, -50, 0, -74, 34, 6); s(84, -160, 104, -120, 98, -70, 8); s(96, 112, 84, 130, 92, 158, 4); });
-const drool = (x, y, n, w, now, s) => { const L = n * (.72 + .28 * Math.sin(now * 1.1 + s)), f = (now * .22 + s) % 1; g.strokeStyle = '#e8e8e8'; g.lineWidth = w; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + Math.sin(now + s) * 3, y + L * .5, x, y + L); g.stroke(); g.fillStyle = '#fff'; g.strokeStyle = INK; g.lineWidth = 1.6; g.beginPath(); g.ellipse(x, y + L, w * 1.5, w * 2.3, 0, 0, TAU); g.fill(); g.stroke(); g.beginPath(); g.ellipse(x, y + L + f * f * 150, w * (1.2 - f), w * 2 * (1.2 - f), 0, 0, TAU); g.fill(); };
-const drawFace = (now, m, S) => {
-  const dx = clamp((mouse.x - S.cx) / W, -.6, .6), dy = clamp((mouse.y - S.cy) / H, -.6, .6), br = still ? 0 : Math.sin(now * 1.7);
-  const sing = playing && !still ? 3 + Math.abs(Math.sin(now * 7)) * 17 : 0;
-  g.save(); g.translate(dx * 16, dy * 11 + br * 2); g.rotate(dx * .07 + (m > .9 && !still ? Math.sin(now * 31) * .003 : 0)); g.lineJoin = g.lineCap = 'round';
-  // cou
-  let l = g.createLinearGradient(-140, 0, 60, 0); l.addColorStop(0, '#b4b4b4'); l.addColorStop(.6, '#747474'); l.addColorStop(1, '#181818');
-  g.fillStyle = l; g.fillRect(-340, 120, 386, 900); g.fillStyle = 'rgba(0,0,0,.8)'; g.beginPath(); g.moveTo(-90, 232); g.quadraticCurveTo(0, 250, 80, 190); g.lineTo(60, 420); g.quadraticCurveTo(0, 330, -90, 232); g.fill();
-  g.strokeStyle = INK; g.lineWidth = 2; g.stroke(NECK);
-  // peau
-  l = g.createLinearGradient(-130, -180, 150, 190); l.addColorStop(0, '#a6a6a6'); l.addColorStop(.6, '#8c8c8c'); l.addColorStop(1, '#6a6a6a');
-  trace('head', m); g.fillStyle = l; g.fill(); g.strokeStyle = INK; g.lineWidth = 4; g.stroke();
-  g.save(); g.clip();
-  for (const [x, y, r, a, v] of [[-60, 60, 90, .5, 255], [40, -150, 80, .35, 255], [128, 120, 80, .6, 0], [40, 222, 70, .65, 0], [-118, -60, 70, .55, 0], [40, -235, 90, .7, 0]]) { const q = g.createRadialGradient(x, y, 4, x, y, r); q.addColorStop(0, `rgba(${v},${v},${v},${a})`); q.addColorStop(1, `rgba(${v},${v},${v},0)`); g.fillStyle = q; g.fillRect(x - r, y - r, r * 2, r * 2); }
-  g.fillStyle = INK; g.fill(PORES); g.lineWidth = 1.7; g.stroke(HATCH);
-  if (m > .02) { g.globalAlpha = m; g.lineWidth = 1.5; g.stroke(VEINS); g.lineWidth = 2.1; g.stroke(FOLDS); g.lineWidth = 2.8; g.stroke(STITCH); } g.restore();
-  if (m > .02) { // fissures et hachures
-    g.save(); trace('head', m); g.clip(); g.globalAlpha = m; g.lineWidth = 2.6; g.beginPath();
-    for (let i = 0; i < 26; i++) { const u = i / 25, x = lerp(130, 8, u * u), y = lerp(70, 226, Math.sqrt(u)), n = 24 + (i * 37 % 30); g.moveTo(x + 6, y - 6); g.quadraticCurveTo(x - n * .3, y - n * .35, x - n * .55, y - n + (i % 3) * 6); }
-    for (let i = 0; i < 6; i++) { const y = -118 + i * 13; g.moveTo(-78 + i % 2 * 5, y); g.lineTo(-58 + i % 3 * 6, y + 3); }
-    for (let i = 0; i < 5; i++) { g.moveTo(-54 + i * 3, -134 + i * 8); g.quadraticCurveTo(-58 + i * 5, -70 + i * 6, -28 + i * 9, -34 + i * 2); }
-    for (let i = 0; i < 4; i++) { g.moveTo(34 + i * 9, -8 - i * 7); g.bezierCurveTo(40 + i * 10, -38 - i * 5, 66 + i * 6, -30 - i * 9, 62 + i * 7, -58 - i * 4); g.moveTo(52 + i * 10, -172 + i * 9); g.quadraticCurveTo(82 + i * 5, -150 + i * 11, 84 + i * 8, -112 + i * 10); }
-    g.stroke(); g.fillStyle = INK; g.beginPath(); g.moveTo(58, -122); g.lineTo(72, -116); g.lineTo(78, -98); g.lineTo(92, -84); g.lineTo(72, -86); g.lineTo(60, -94); g.lineTo(63, -106); g.closePath(); g.fill(); g.restore();
-  }
-  // joue gonflée : volume, plis et veines
-  if (m > .02) {
-    g.save(); g.globalAlpha = clamp(m * 1.4, 0, 1); l = g.createRadialGradient(-68, 168, 8, -56, 184, 56); l.addColorStop(0, '#fff'); l.addColorStop(.45, '#dcdcdc'); l.addColorStop(1, '#5c5c5c'); g.fillStyle = l;
-    g.beginPath(); g.moveTo(-96, 212); g.bezierCurveTo(-96, 160, -62, 132, -34, 150); g.bezierCurveTo(-16, 160, -22, 184, -14, 200); g.bezierCurveTo(-30, 226, -80, 232, -96, 212); g.fill(); g.lineWidth = 2.6; g.stroke(); g.clip(); g.lineWidth = 1.6; g.beginPath();
-    for (let i = 0; i < 15; i++) { const u = i / 14, x = lerp(-94, -12, u), y = 214 + Math.sin(u * Math.PI) * 12; g.moveTo(x, y); g.quadraticCurveTo(x + 2, y - 12, x + 7, y - 18 - i * 5 % 12); }
-    for (let i = 0; i < 9; i++) { const y = 150 + i * 6.5; g.moveTo(-14, y); g.lineTo(-30 - i % 3 * 5, y + 5); }
-    for (let i = 0; i < 3; i++) { g.moveTo(-88 + i * 5, 190 - i * 9); g.quadraticCurveTo(-74 + i * 6, 158 - i * 4, -44 + i * 4, 154 - i * 2); }
-    g.moveTo(-70, 222); g.lineTo(-64, 204); g.lineTo(-70, 194); g.lineTo(-62, 182); g.moveTo(-64, 204); g.lineTo(-54, 196); g.lineTo(-52, 186); g.stroke(); g.restore();
-  }
-  g.fillStyle = INK; trace('wedge', m); g.fill(); l = g.createLinearGradient(-30, 30, 42, 64); l.addColorStop(0, '#f6f6f6'); l.addColorStop(.5, '#dedede'); l.addColorStop(1, '#7c7c7c'); g.fillStyle = l; trace('nose', m); g.fill();
-  g.strokeStyle = INK; g.lineWidth = 3.4; g.beginPath(); if (m < .5) { g.moveTo(-34, 88); g.quadraticCurveTo(-40, 104, -24, 108); } else { g.moveTo(-50, -12); g.quadraticCurveTo(0, -22, 10, 14); g.moveTo(-20, 60); g.quadraticCurveTo(-8, 84, 14, 74); } g.stroke();
-  g.fillStyle = INK; g.beginPath(); g.ellipse(lerp(0, 14, m), lerp(107, 74, m), lerp(10, 12, m), lerp(4, 7, m), .1, 0, TAU); g.ellipse(lerp(20, 34, m), lerp(103, 92, m), lerp(4, 10, m), lerp(3, 5, m), -.7, 0, TAU); g.fill();
-  // ombre hachurée du nez
-  g.save(); trace('nose', m); g.clip(); g.lineWidth = 1.6; g.beginPath(); for (let i = 0; i < 15; i++) { const y = lerp(30, -14, m) + i * lerp(5.4, 8, m); g.moveTo(44, y); g.lineTo(lerp(12, 22, m) - i % 3 * 5, y + 7); } for (let i = 0; i < 8; i++) { g.moveTo(-34 + i * 7, lerp(112, 106, m)); g.lineTo(-31 + i * 7, lerp(98, 84, m) - i % 2 * 5); } if (m > .5) { for (let i = 0; i < 4; i++) { g.moveTo(-40 + i * 4, -6 + i * 9); g.quadraticCurveTo(-18, -8 + i * 9, 2 - i * 3, 12 + i * 9); } g.moveTo(-12, 56); g.lineTo(-6, 44); g.lineTo(-10, 36); g.lineTo(0, 24); g.moveTo(-6, 44); g.lineTo(6, 42); } g.stroke(); g.restore();
-  // bouche
-  l = g.createLinearGradient(-50, 60, 40, 190); l.addColorStop(0, '#0a0a0a'); l.addColorStop(.6, '#161616'); l.addColorStop(1, '#4a4a4a');
-  trace('lips', m); g.fillStyle = l; g.lineWidth = 3 + sing * m; g.stroke(); g.fill();
-  g.save(); g.clip(); g.strokeStyle = '#8c8c8c'; g.lineWidth = 1.5; g.beginPath(); for (let i = 0; i < 34; i++) { const t = i / 33, u = 1 - t, x = u * u * lerp(-72, -58, m) + 2 * u * t * lerp(-40, -48, m) + t * t * lerp(60, 104, m), y = u * u * lerp(74, 0, m) + 2 * u * t * lerp(190, 178, m) + t * t * lerp(168, 156, m); g.moveTo(x, y); g.quadraticCurveTo(x + 7 + i % 3 * 3, y - 5, x + 12 + i % 4 * 4, y - 14 - i % 3 * 4); } g.stroke(); g.restore(); g.strokeStyle = INK;
-  g.lineWidth = 3; g.beginPath(); g.moveTo(lerp(-70, -48, m), lerp(68, -2, m)); g.quadraticCurveTo(lerp(-78, -60, m), lerp(56, -10, m), lerp(-64, -66, m), lerp(60, 6, m)); g.moveTo(lerp(54, 100, m), lerp(156, 138, m)); g.quadraticCurveTo(lerp(64, 108, m), lerp(150, 130, m), lerp(62, 104, m), lerp(142, 124, m)); g.stroke();
-  g.strokeStyle = '#f4f4f4'; g.lineWidth = 4.5; g.beginPath(); if (m < .5) { g.moveTo(-46, 130); g.quadraticCurveTo(-38, 152, -24, 162); } else { g.moveTo(-45, 48); g.quadraticCurveTo(-38, 96, -14, 130); g.moveTo(-4, 142); g.lineTo(8, 152); } g.stroke();
-  if (sing && m > .5) { const c = () => { g.beginPath(); g.moveTo(-38, 50); g.bezierCurveTo(-26, 106, 8, 148, 74, 153); }; g.lineCap = 'butt'; c(); g.strokeStyle = '#8e0016'; g.lineWidth = sing; g.stroke(); c(); g.strokeStyle = BONE; g.lineWidth = sing * .72; g.setLineDash([10, 3]); g.stroke(); g.setLineDash([]); g.lineCap = 'round'; }
-  if (m > .6 && !still) { drool(-8, 160, 46, 3, now, .1); drool(22, 174, 26, 2.2, now, .55); drool(74, 168, 36, 2.4, now, .8); }
-  // yeux humains, puis bouches à la place des yeux ; ils suivent la souris
-  ORBS.forEach((o, i) => {
-    const human = clamp(1 - m * 2.2, 0, 1), k = ease((m - .2) / .8);
-    if (i && k > 0) { g.fillStyle = g.strokeStyle = INK; g.save(); g.translate(90, 38); g.scale(k, k); g.beginPath(); g.ellipse(-2, 0, 36, 62, .12, 0, TAU); g.fill(); g.lineWidth = 4; g.beginPath(); for (let j = 0; j < 22; j++) { const a = -2.9 + j * .155, r = 22 + j * 7 % 13; g.moveTo(Math.cos(a) * 32, Math.sin(a) * 56); g.lineTo(Math.cos(a) * (32 + r * .6), Math.sin(a) * (56 + r)); } g.stroke(); g.restore(); }
-    g.save(); g.translate(lerp(o.h[0], o.m[0], m), lerp(o.h[1], o.m[1], m));
-    const a = lerp(o.h[4], o.m[3], m), gx = (dx * Math.cos(a) + dy * Math.sin(a)), gy = (dy * Math.cos(a) - dx * Math.sin(a));
-    if (human > 0) { const L = o.h[2], w = o.h[3]; g.save(); g.rotate(a); g.scale(1, human); slit(L, w); g.fillStyle = INK; g.fill(); g.strokeStyle = INK; g.lineWidth = 3; g.beginPath(); g.moveTo(L * .8, 3); g.lineTo(L * 1.14, 6); g.moveTo(L * .7, 8); g.lineTo(L * 1.02, 14); g.stroke();
-      g.lineWidth = 2; g.beginPath(); for (let j = 0; j < 11; j++) { const u = -.8 + j * .16, y = w * (1 - u * u); g.moveTo(u * L, -y * .92); g.lineTo(u * L + 5 + u * 5, -y * .92 - 9 - j % 3 * 3); if (j % 2) { g.moveTo(u * L, y * .8); g.lineTo(u * L + 4, y * .8 + 7); } } g.moveTo(-L * .8, -w * .95); g.quadraticCurveTo(0, -w * 1.9, L * .9, -w * .8); g.moveTo(-L * .5, w * 1.15); g.quadraticCurveTo(L * .1, w * 1.6, L * .7, w * .9); g.stroke();
-      slit(L * .76, w * .76); g.fillStyle = BONE; g.fill(); g.clip(); g.lineWidth = 1; g.beginPath(); for (let j = 0; j < 9; j++) { const s = j % 2 ? 1 : -1; g.moveTo(s * L * .76, (j - 4) * 2); g.lineTo(s * L * .52, (j - 4) * 2.6 + 3); g.lineTo(s * L * .36, (j - 4) * 2); } g.stroke();
-      const ix = clamp(gx * 2, -1, 1) * L * .42 + L * .06, iy = clamp(gy * 2, -1, 1) * w * .3, n = w * 1.6; g.drawImage(IRIS[playing ? 1 : 0], ix - SW / 2 * n / 88, iy - SH / 2 * n / 88, SW * n / 88, SH * n / 88); g.fillStyle = 'rgba(0,0,0,.6)'; g.fillRect(-L, -w * 1.2, L * 2, w * .62); g.restore(); }
-    if (k > 0) { const ch = still ? 1 : playing ? 1 + Math.sin(now * 14 + i * 2) * .1 : 1 + Math.sin(now * 2.3 + i) * .03, z = o.m[2] / 140 * lerp(.6, 1, k); g.translate(dx * 12, dy * 12); g.rotate(a + gy * .16); g.scale(z, z * lerp(.3, 1, k) * ch); g.drawImage(TOOTH[i], -SW / 2, -SH / 2, SW, SH); }
-    g.restore();
+// ---------- Le clip YouTube en fond ----------
+let yt = null, ytOk = false;
+window.onYouTubeIframeAPIReady = () => {
+  yt = new YT.Player('yt', {
+    host: 'https://www.youtube-nocookie.com', videoId: CLIP.id,
+    playerVars: { autoplay: 1, mute: 1, controls: 0, disablekb: 1, fs: 0, iv_load_policy: 3, playsinline: 1, rel: 0, start: CLIP.from, end: CLIP.to },
+    events: {
+      onReady: e => { e.target.mute(); if (!still) e.target.playVideo(); },
+      onStateChange: e => { if (e.data === 1) { ytOk = true; $('yt').classList.add('on'); } if (e.data === 0) { e.target.seekTo(CLIP.from, true); e.target.playVideo(); } }
+    }
   });
-  g.restore();
 };
+setInterval(() => { if (yt && ytOk && yt.getCurrentTime && yt.getCurrentTime() >= CLIP.to - .15) yt.seekTo(CLIP.from, true); }, 200);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && yt && yt.playVideo && !still) yt.playVideo(); }); // relance quand on revient sur la page
+const ys = document.createElement('script'); ys.src = 'https://www.youtube.com/iframe_api'; document.body.append(ys);
+// le compteur du viseur suit le clip
+const t0 = performance.now();
+setInterval(() => { const t = yt && ytOk && yt.getCurrentTime ? yt.getCurrentTime() : (performance.now() - t0) / 1000, p = n => String(n | 0).padStart(2, '0'); $('tc').textContent = `00:${p(t / 60)}:${p(t % 60)}:${p(t % 1 * 24)}`; }, 42);
 
-// ---------- Poses clés : V est le temps en secondes dans la séquence ----------
-const kf = (V, K) => { let i = 0; while (i < K.length - 1 && V > K[i + 1][0]) i++; const a = K[i], c = K[Math.min(i + 1, K.length - 1)], k = c === a ? 0 : ease((V - a[0]) / (c[0] - a[0])); return Array.isArray(a[1]) ? a[1].map((v, j) => lerp(v, c[1][j], k)) : lerp(a[1], c[1], k); };
-// paume x,y puis par doigt : base, milieu, bout, angle de l'ongle
-const pose = (x, y, ...f) => [x, y, ...f.flat()];
-const away = (p, x, y) => p.map((v, i) => i < 2 ? v + (i ? y : x) : (i - 2) % 7 === 6 ? v : v + ((i - 2) % 7 % 2 ? y : x));
-const L0 = pose(-190, 62, [-160, 14, -60, -34, 24, 40, .85], [-166, 34, -60, 4, 24, 80, .8], [-172, 60, -70, 42, -2, 114, .85], [-178, 86, -96, 84, -30, 138, .9]);
-const L1 = pose(-200, -10, [-160, -96, -40, -166, 34, -112, .62], [-176, -68, -50, -118, 44, -84, .5], [-176, -38, -60, -70, 66, -54, .12], [-168, -2, -60, -14, 60, -14, -.1]);
-const L3 = pose(-205, -30, [-178, -128, -66, -190, -30, -122, 1.05], [-190, -92, -80, -150, -32, -82, 1.15], [-190, -54, -80, -84, -18, -30, .9], [-184, -10, -80, -42, -10, 0, .1]);
-const L4 = pose(-210, -34, [-190, -144, -112, -206, -80, -138, 1.25], [-200, -102, -134, -150, -78, -92, 1.4], [-200, -58, -124, -90, -80, -34, 1.3], [-194, -6, -118, -22, -70, 26, .55]);
-const L5 = pose(-218, -40, [-200, -150, -136, -212, -99, -140, 1.38], [-208, -106, -152, -152, -98, -90, 1.46], [-208, -60, -144, -94, -97, -34, 1.36], [-204, -4, -132, -26, -92, 22, 1.02]);
-const L6 = pose(-212, 20, [-190, -74, -126, -130, -88, -84, .5], [-196, -44, -116, -100, -52, -44, .5], [-196, -8, -100, -62, -34, -12, .6], [-190, 34, -70, -44, 10, 22, .35]);
-const L7 = pose(-210, 40, [-180, -50, -110, -126, -62, -106, .3], [-190, -20, -84, -110, -10, -66, .4], [-190, 12, -70, -56, 4, -22, .3], [-180, 50, -60, 6, 42, -8, -.3]);
-const L8 = pose(-200, 110, [-160, 22, -80, -50, -16, -20, .5], [-150, 60, -50, 84, 72, 0, -.75], [-160, 92, -60, 26, -14, 34, .6], [-150, 130, -10, 120, 86, 108, -.08]);
-const L9 = pose(-280, 120, [-230, 60, -150, 30, -104, 22, -.2], [-230, 90, -130, 80, -58, 66, -.5], [-230, 116, -120, 100, -44, 92, .06], [-230, 150, -140, 160, -62, 138, -.45]);
-const LEFT = [[0, away(L0, -260, 120)], [.1, L0], [.22, L1], [.34, away(L1, -24, 0)], [.48, L3], [.6, L3], [.84, L4], [1.06, L5], [1.86, L5], [2, L6], [2.2, L7], [2.4, L8], [2.6, L9], [2.85, away(L9, -380, 60)]];
-const R0 = pose(226, -110, [196, -190, 120, -194, 62, -186, 2.6], [202, -148, 120, -146, 58, -142, 2.6], [202, -104, 120, -100, 60, -98, 2.6], [196, -66, 130, -58, 66, -58, 2.6]);
-const R1 = pose(236, -124, [214, -196, 150, -204, 92, -190, 2.5], [220, -154, 160, -160, 98, -146, 2.5], [224, -112, 170, -114, 106, -102, 2.5], [222, -72, 180, -72, 122, -60, 2.5]);
-const R5 = pose(250, -146, [226, -218, 150, -200, 88, -176, 2.3], [234, -174, 160, -158, 90, -134, 2.3], [240, -130, 170, -116, 108, -92, 2.3], [242, -86, 190, -74, 130, -52, 2.3]);
-const R8 = pose(256, -100, [206, -196, 120, -216, 92, -150, 2], [214, -150, 130, -158, 102, -84, 1.9], [216, -96, 140, -104, 112, -24, 1.8], [210, -40, 150, -60, 124, 18, 1.5]);
-const R9 = pose(264, -50, [214, -146, 150, -176, 92, -146, 2.95], [220, -100, 150, -112, 92, -62, 2.2], [218, -46, 150, -52, 104, -6, 2.3], [206, 20, 140, -6, 112, 66, 1.9]);
-const RIGHT = [[0, away(R0, 260, -60)], [.1, R0], [.22, R0], [.36, R1], [.6, R1], [1.06, R5], [2.2, R5], [2.4, R8], [2.6, R9], [2.95, away(R9, 340, 30)]];
-const XL = [[.14, 50], [.22, 38], [.36, -10], [.48, -58], [.72, -85], [.84, -105], [1.06, -112], [1.95, -112], [2.2, -70], [2.4, 8], [2.6, 10], [2.8, 22], [3.02, 47]];
-const XR = [[.14, 52], [.22, 63], [.36, 113], [.48, 123], [.72, 140], [1.06, 150], [2.4, 152], [2.6, 146], [2.8, 72], [3.02, 49]];
-const TOP = [[.14, -10], [.24, -70], [.36, -150], [.48, -196], [.72, -218], [1.06, -229]];
-const opening = (V, B) => {
-  const l = kf(V, XL), r = kf(V, XR), t = kf(V, TOP), o = clamp((r - l) / 262, 0, 1), a = lerp((l + r) / 2, 43, o * .9);
-  g.beginPath(); g.moveTo(a, t); g.quadraticCurveTo(lerp(a, 20, o), t + 50 * o, lerp(a - 3, l + 18, o), t + 88); g.quadraticCurveTo(l - 4 * o, -60, l, 40); g.lineTo(l, B); g.lineTo(r, B); g.lineTo(r, -44); g.quadraticCurveTo(lerp(r, r - 10, o), t + 100, lerp(a + 3, 92, o), t + 46); g.quadraticCurveTo(lerp(a, 58, o), t + 34 * o, a, t); g.closePath();
-};
-const tube = (x0, y0, x1, y1, x2, y2, r0, r2, skip) => {
-  const n = 22, P = []; for (let i = 0; i <= n; i++) { const t = i / n, u = 1 - t; P.push([u * u * x0 + 2 * u * t * x1 + t * t * x2, u * u * y0 + 2 * u * t * y1 + t * t * y2, lerp(r0, r2, t)]); }
-  const pass = (col, k, o, e, from) => { g.fillStyle = col; g.beginPath(); P.forEach(([x, y, r], i) => { if (i < from) return; g.moveTo(x + r * k + e, y - r * o); g.arc(x, y - r * o, r * k + e, 0, TAU); }); g.fill(); };
-  pass(INK, 1, 0, 3.4, skip); pass('#6a6a6a', 1, 0, 0, 0); pass('#9a9a9a', .78, .12, 0, 0); pass('#d8d8d8', .46, .22, 0, 0); return P;
-};
-const drawHand = (s, P, m, nails, now, S) => {
-  g.lineCap = g.lineJoin = 'round'; g.strokeStyle = INK; const far = Math.max(S.cx, W - S.cx) / S.z + 120, [px, py] = P;
-  const arm = s < 0 ? tube(px - 110, py + 620, px - 60, py + 220, px, py, 84, 56, 0) : S.above ? tube(px + 30, py - 620, px + 40, py - 200, px, py, 66, 54, 0) : tube(Math.max(far, px + 200), py + 150, px + 130, py + 40, px, py, 82, 56, 0);
-  // avant-bras : hachures des bords, veines, tendons
-  g.beginPath(); for (let j = 1; j < arm.length - 1; j++) { const [x, y, r] = arm[j], [x2, y2] = arm[j + 1], l = Math.hypot(x2 - x, y2 - y) || 1, ux = (x2 - x) / l, uy = (y2 - y) / l, N = Math.ceil(l / 7); for (let q = 0; q < N; q++) { const f = q / N, ax = lerp(x, x2, f), ay = lerp(y, y2, f), n = .22 + ((j * 7 + q * 5) % 6) * .05; g.moveTo(ax - uy * r, ay + ux * r); g.lineTo(ax - uy * r * (1 - n) + ux * 8, ay + ux * r * (1 - n) + uy * 8); g.moveTo(ax + uy * r, ay - ux * r); g.lineTo(ax + uy * r * (1 - n * .7) + ux * 8, ay - ux * r * (1 - n * .7) + uy * 8); } } g.lineWidth = 2; g.stroke();
-  for (const [o, w] of [[-.3, 2.4], [.08, 3], [.36, 2]]) { g.beginPath(); arm.forEach(([x, y, r], j) => { const [x2, y2] = arm[Math.min(j + 1, arm.length - 1)], [x0, y0] = arm[Math.max(j - 1, 0)], l = Math.hypot(x2 - x0, y2 - y0) || 1, k = r * (o + Math.sin(j * 1.3 + o * 9) * .07); g.lineTo(x - (y2 - y0) / l * k, y + (x2 - x0) / l * k); }); g.globalAlpha = .45 + m * .55; g.lineWidth = w; g.stroke(); } g.globalAlpha = 1;
-  const order = s < 0 ? [0, 1, 2, 3] : [3, 2, 1, 0];
-  for (const i of order) {
-    let [bx, by, mx, my, tx, ty, na] = P.slice(2 + i * 7, 9 + i * 7); const tap = still ? 0 : Math.max(0, Math.sin(now * 2.6 - i * .6 + s)) * 5 * m; ty -= tap; my -= tap * .5;
-    const tip = s < 0 ? lerp(12, 9, m) : lerp(21, 12, nails), Q = tube(bx, by, mx, my, tx, ty, s < 0 ? 24 : 23, tip, 6);
-    if (m > .05) { g.globalAlpha = m; g.lineWidth = 2.6; g.beginPath(); for (let j = 5; j < 20; j++) { const [x, y, r] = Q[j], [x2, y2] = Q[j + 1], l = Math.hypot(x2 - x, y2 - y) || 1, nx = -(y2 - y) / l * -s, ny = (x2 - x) / l * -s, n = .35 + (j * 5 % 4) * .09; g.moveTo(x + nx * r, y + ny * r); g.lineTo(x + nx * r * n + 3, y + ny * r * n); } g.stroke(); g.globalAlpha = 1; }
-    // plis des articulations, tendon, contour du dessus
-    g.lineWidth = 1.8; g.beginPath(); for (const [q, n] of [[6, 2], [11, 4], [17, 3]]) { const [x, y, r] = Q[q], [x2, y2] = Q[q + 1], a = Math.atan2(y2 - y, x2 - x); for (let j = 0; j < n; j++) { const o = (j - (n - 1) / 2) * 4.6, cx = x + Math.cos(a) * o, cy = y + Math.sin(a) * o, ux = Math.sin(a), uy = -Math.cos(a), h = r * (.72 - Math.abs(o) * .03); g.moveTo(cx + ux * h, cy + uy * h); g.quadraticCurveTo(cx + Math.cos(a) * 6 + ux * h * .4, cy + Math.sin(a) * 6 + uy * h * .4, cx + Math.cos(a) * 2 - ux * h * (.1 + j % 2 * .35), cy + Math.sin(a) * 2 - uy * h * (.1 + j % 2 * .35)); } }
-    g.moveTo(Q[1][0], Q[1][1] - 4); g.quadraticCurveTo(Q[4][0], Q[4][1] - 9, Q[8][0], Q[8][1] - 5);
-    for (let j = 7; j < 21; j += 2) { const [x, y, r] = Q[j]; g.moveTo(x, y - r * .96); g.lineTo(x + 3, y - r * .68); } g.stroke();
-    const n = s < 0 ? 1 : nails; if (n < .05) continue;
-    const L = lerp(22, 52, m) * n, r = lerp(7, 5.5, m); g.save(); g.translate(tx, ty); g.rotate(na); g.fillStyle = '#fff'; g.lineWidth = 2.8; g.beginPath(); g.moveTo(-8, -r); g.quadraticCurveTo(L * .7, -r * 1.1, L, -r * .3); g.lineTo(L * .97, r * .5); g.quadraticCurveTo(L * .6, r, -8, r); g.quadraticCurveTo(-13, 0, -8, -r); g.closePath(); g.fill();
-    g.save(); g.clip(); if (m > .05) { g.globalAlpha = m; g.fillStyle = '#c00020'; g.beginPath(); g.moveTo(L * .62, -r * 2); g.lineTo(L * .72, 0); g.lineTo(L * .58, r * 2); g.lineTo(L * 1.2, r * 2); g.lineTo(L * 1.2, -r * 2); g.fill(); g.globalAlpha = 1; } g.lineWidth = 1; g.beginPath(); g.moveTo(-4, -r * .35); g.lineTo(L * .7, -r * .3); g.moveTo(-2, r * .3); g.lineTo(L * .6, r * .2); g.moveTo(L * .34, -r); g.lineTo(L * .4, -r * .1); g.lineTo(L * .36, r * .4); g.stroke(); g.restore();
-    g.beginPath(); g.moveTo(-8, -r); g.quadraticCurveTo(L * .7, -r * 1.1, L, -r * .3); g.lineTo(L * .97, r * .5); g.quadraticCurveTo(L * .6, r, -8, r); g.quadraticCurveTo(-13, 0, -8, -r); g.closePath(); g.stroke(); g.restore();
+// ---------- Fumée blanche derrière la souris ----------
+const cv = $('smoke'), c = cv.getContext('2d'), puffs = [], N = 96;
+const cloud = v => {
+  const k = document.createElement('canvas'); k.width = k.height = N; const x = k.getContext('2d'), im = x.createImageData(N, N), G = [4, 8, 16, 32].map(s => ({ s, v: Float32Array.from({ length: (s + 1) ** 2 }, Math.random) }));
+  const at = ({ s, v }, px, py) => { const fx = px / N * s, fy = py / N * s, i = fx | 0, j = fy | 0, u = fx - i, w = fy - j, a = u * u * (3 - 2 * u), d = w * w * (3 - 2 * w), q = s + 1; return (v[j * q + i] * (1 - a) + v[j * q + i + 1] * a) * (1 - d) + (v[(j + 1) * q + i] * (1 - a) + v[(j + 1) * q + i + 1] * a) * d; };
+  for (let y = 0; y < N; y++) for (let p = 0; p < N; p++) {
+    const n = at(G[0], p, y) * .5 + at(G[1], p, y) * .27 + at(G[2], p, y) * .15 + at(G[3], p, y) * .08, d = Math.hypot(p - N / 2, y - N / 2) / (N / 2), e = Math.max(0, Math.min(1, (1 - d) * 1.5 + (n - .5) * 1.5 - .12)), edge = Math.max(0, Math.min(1, (1 - d) * 6)), i = (y * N + p) * 4, l = Math.min(255, v * (.72 + n * .42 - y / N * .14));
+    im.data[i] = im.data[i + 1] = im.data[i + 2] = l; im.data[i + 3] = 235 * e * e * (3 - 2 * e) * edge;
   }
+  x.putImageData(im, 0, 0); return k;
 };
-const HOLD = 1.8;
-const drawHim = now => {
-  const e = tEnter === null ? -1 : now - tEnter; let S = A, V;
-  if (e < 0) V = still ? HOLD : Math.min(HOLD, now - start - .35); // il reste ici tant qu'on n'a pas cliqué sur Entrer
-  else if (e < 1.5 && !still) V = 1.86 + e; else { S = B; V = still ? HOLD : Math.min(HOLD, e - 2); }
-  let m = ease((V - 1.12) / .34);
-  if (e < 0 && m > 0 && !turned) { turned = true; glitch = .45; }
-  if (entered && now > nextFlick) { nextFlick = now + 8 + Math.random() * 8; flick = now; glitch = .6; }
-  if (!still && now - flick < .7) m = Math.min(m, Math.abs(1 - 2 * clamp((now - flick) / .7, 0, 1)) ** .5);
-  g.fillStyle = INK; g.fillRect(0, 0, W, H); if (edge) g.drawImage(sides, 0, 0, W, H); if (V <= 0 || V > 3.1) return;
-  g.save(); if (edge) g.clip(edge); g.translate(S.cx, S.cy); g.scale(S.z, S.z);
-  if (V > .14 && V < 3.02) { g.save(); opening(V, (H - S.cy) / S.z + 20); g.clip(); const rise = V < 1.1 ? kf(V, [[.2, 26], [.5, 22], [1.06, 0]]) : 0; g.translate(-rise * .3, rise); drawFace(now, m, S); g.restore(); }
-  if (V < 2.95) drawHand(1, kf(V, RIGHT), m, ease((V - 2.2) / .2), now, S);
-  if (V < 2.85) drawHand(-1, kf(V, LEFT), m, 1, now, S);
-  g.restore();
-  if (S.fade) { const l = g.createLinearGradient(0, S.fade - H * .07, 0, S.fade); l.addColorStop(0, 'rgba(0,0,0,0)'); l.addColorStop(1, INK); g.fillStyle = l; g.fillRect(X0, S.fade - H * .07, C, H); }
+const CLOUDS = [255, 245, 230, 255, 215].map(cloud);
+let W, H, D; const size = () => { D = Math.min(devicePixelRatio || 1, 1.5); W = innerWidth; H = innerHeight; cv.width = W * D; cv.height = H * D; };
+size(); addEventListener('resize', size);
+const puff = (x, y, vx, vy, s = 1) => { if (puffs.length > 220) puffs.shift(); puffs.push({ x: x + rnd(-3, 3), y: y + rnd(-3, 3), vx: vx + rnd(-8, 8), vy: vy + rnd(-10, 3), r: rnd(4, 8) * s, to: rnd(13, 26) * s, a: rnd(0, TAU), w: rnd(-1, 1), t: 0, life: rnd(.45, .85), k: CLOUDS[rnd(0, CLOUDS.length) | 0] }); };
+let m = null, rest = 0, seen = 0;
+const trail = e => {
+  if (still) return; const x = e.clientX, y = e.clientY; seen = performance.now();
+  if (m && !(e.pointerType === 'touch' && e.type === 'pointerdown')) { const dx = x - m.x, dy = y - m.y, l = Math.hypot(dx, dy), step = 13; let d = step - rest; for (; d <= l; d += step) puff(m.x + dx * d / l, m.y + dy * d / l, Math.max(-50, Math.min(50, dx * 1.4)), Math.max(-50, Math.min(50, dy * 1.4))); rest = l - (d - step); }
+  m = { x, y };
 };
-
-// ---------- Trame manga, lampe et glitch (WebGL) ----------
-const gl = out.getContext('webgl', { antialias: false }), flat = gl ? null : out.getContext('2d');
-let U = {};
-if (gl) {
-  const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; }, p = gl.createProgram();
-  gl.attachShader(p, sh(gl.VERTEX_SHADER, 'attribute vec2 a;varying vec2 v;void main(){v=a*.5+.5;gl_Position=vec4(a,0.,1.);}'));
-  gl.attachShader(p, sh(gl.FRAGMENT_SHADER, `#ifdef GL_FRAGMENT_PRECISION_HIGH
-precision highp float;
-#else
-precision mediump float;
-#endif
-varying vec2 v;uniform sampler2D s;uniform vec2 r,m;uniform float t,g,d;
-float h(float n){return fract(sin(n*91.7)*4375.5);}
-vec2 tone(vec2 u){
-  vec3 c=texture2D(s,u).rgb;vec2 px=u*r;
-  float q=distance(px,m)/(min(max(r.x,r.y),r.y*1.5)*.42),light=.72+.5*exp(-q*q),red=smoothstep(.12,.3,c.r-c.g);
-  float l=mix(c.g,c.r,red)*light;
-  vec2 k=mat2(.7071,-.7071,.7071,.7071)*gl_FragCoord.xy/(3.0*d)*3.14159;
-  float dots=cos(k.x)*cos(k.y)*.5+.5;
-  return vec2(smoothstep(-.12,.12,l-mix(.12,.8,dots)),red);
-}
-void main(){
-  vec2 u=v;u.x+=sin(u.y*9.+t*.9)*.0012;u.y+=sin(u.x*7.+t*.7)*.0012;
-  float n=floor(u.y*26.),k=h(n+floor(t*13.)*3.1);
-  u.x+=g*(k-.5)*.16*step(.55,h(n*1.7+floor(t*13.)));
-  float o=g*.014;vec2 a=tone(u+vec2(o,0.)),b=tone(u),c=tone(u-vec2(o,0.));
-  vec3 ink=vec3(.02,.02,.024),bone=vec3(.937,.929,.902),blood=vec3(.89,.07,.176);
-  vec3 col=mix(ink,mix(bone,blood,b.y),b.x);
-  col=mix(col,vec3(mix(ink.r,bone.r,a.x),col.g*.5+.46*c.x,col.b*.5+.46*c.x),clamp(g*1.5,0.,1.)*(1.-b.y));
-  gl_FragColor=vec4(col+(h(dot(floor(gl_FragCoord.xy),vec2(.013,.171))+floor(t*12.))-.5)*.035,1.);
-}`));
-  gl.linkProgram(p); gl.useProgram(p);
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-  const at = gl.getAttribLocation(p, 'a'); gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0);
-  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
-  for (const [k, w] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, w);
-  for (const n of ['r', 'm', 't', 'g', 'd']) U[n] = gl.getUniformLocation(p, n);
-}
-const resizeGL = () => { if (gl) { gl.viewport(0, 0, out.width, out.height); gl.uniform2f(U.r, out.width, out.height); gl.uniform1f(U.d, D); } };
-const present = now => {
-  if (!gl) { flat.drawImage(scene, 0, 0); return; }
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, scene);
-  gl.uniform2f(U.m, lamp.x * D, (H - lamp.y) * D); gl.uniform1f(U.t, still ? 0 : now % 1000); gl.uniform1f(U.g, still ? 0 : glitch); gl.drawArrays(gl.TRIANGLES, 0, 3);
-};
-
-// ---------- Les araignées : une suit la souris, les autres se baladent sur les côtés ----------
-const pet = { x: innerWidth * .5, y: -60, walk: 0, dir: 1.57, sc: 1.05 };
-let herd = [];
-const spot = s => { s.tx = (s.side ? X0 + C + 26 : 20) + Math.random() * Math.max(10, X0 - 46); s.ty = 30 + Math.random() * (H - 60); };
-const hatchSpiders = () => {
-  herd = []; if (C >= W) return; const n = clamp(Math.round(X0 * H / 42000), 2, 8);
-  for (let i = 0; i < n * 2; i++) { const s = { side: i % 2, sc: [.75, 1.5, .55, 1.1, .9, 2, .65, 1.25][(i >> 1) % 8], kind: (i >> 1) % 3 === 1 ? 1 : 0, walk: i, dir: 0, wait: Math.random() * 2, speed: 45 + Math.random() * 70, hang: (i >> 1) % 4 === 2, dead: 0, ph: i * 1.7 }; spot(s); s.x = s.tx; s.y = s.ty; spot(s); herd.push(s); }
-};
-const drawSpider = (s, moving) => {
-  b.save(); b.translate(s.x, s.y); b.rotate(s.dir); b.scale(s.sc, s.sc); b.lineCap = b.lineJoin = 'round';
-  for (const [w, col] of [[6.4, INK], [2.6, BONE]]) {
-    b.lineWidth = w; b.strokeStyle = col; b.beginPath();
-    for (const d of [-1, 1]) for (let i = 0; i < 4; i++) { const a = d * (.5 + i * .62 + Math.sin(s.walk * 2 + i * Math.PI + (d > 0 ? 0 : Math.PI)) * (moving ? .2 : .03)), R = [38, 31, 31, 40][i], x = 7 - i * 4; b.moveTo(x, d * 5); b.lineTo(x + Math.cos(a - d * .22) * 19, Math.sin(a - d * .22) * 19 + d * 3); b.lineTo(x + Math.cos(a + d * .12) * R, Math.sin(a + d * .12) * R + d * 3); }
-    b.stroke();
+addEventListener('pointermove', trail); addEventListener('pointerdown', e => { trail(e); if (!still) for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; puff(e.clientX, e.clientY, Math.cos(a) * 60, Math.sin(a) * 60); } });
+document.addEventListener('pointerleave', () => { m = null; }); addEventListener('pointerup', e => { if (e.pointerType === 'touch') m = null; });
+let last = 0, idle = 0;
+const frame = t => {
+  const dt = Math.min(.05, (t - last) / 1000); last = t; c.setTransform(D, 0, 0, D, 0, 0); c.clearRect(0, 0, W, H);
+  if (m && (idle += dt) > .2) { idle = 0; if (performance.now() - seen > 140) puff(m.x, m.y, 0, -10, .7); } // souris arrêtée : un petit filet
+  for (let i = puffs.length; i--;) {
+    const p = puffs[i]; p.t += dt; const k = p.t / p.life; if (k >= 1) { puffs.splice(i, 1); continue; }
+    const f = Math.exp(-dt * 2.6); p.vx *= f; p.vy = p.vy * f - 30 * dt; p.x += (p.vx + Math.sin(p.t * 4 + p.a) * 7) * dt; p.y += p.vy * dt; p.a += p.w * dt;
+    const r = p.r + (p.to - p.r) * (1 - (1 - k) ** 3); c.globalAlpha = Math.min(1, k * 10) * (1 - k) ** 1.8 * .75; c.translate(p.x, p.y); c.rotate(p.a); c.drawImage(p.k, -r, -r, r * 2, r * 2); c.setTransform(D, 0, 0, D, 0, 0);
   }
-  b.strokeStyle = INK; b.lineWidth = 3; b.fillStyle = s.kind ? '#16161a' : BONE;
-  if (s.kind) { b.strokeStyle = BONE; b.lineWidth = 1.5; b.beginPath(); for (let i = 0; i < 26; i++) { const a = i / 26 * TAU; b.moveTo(-15 + Math.cos(a) * 15, Math.sin(a) * 12); b.lineTo(-16 + Math.cos(a) * 20, Math.sin(a) * 17); } b.stroke(); }
-  b.beginPath(); b.ellipse(-15, 0, 16, 13, 0, 0, TAU); b.fill(); b.stroke(); b.beginPath(); b.ellipse(6, 0, 9, 7.5, 0, 0, TAU); b.fill(); b.stroke();
-  b.fillStyle = RED; b.beginPath(); for (const d of [-1, 1]) { b.moveTo(12, d * 3); b.arc(10.4, d * 3, 1.7, 0, TAU); } b.fill();
-  if (s.kind) { b.beginPath(); b.moveTo(-22, -5); b.lineTo(-15, 0); b.lineTo(-22, 5); b.closePath(); b.moveTo(-8, -5); b.lineTo(-15, 0); b.lineTo(-8, 5); b.closePath(); b.fill(); }
-  else { const a = Math.atan2(mouse.y - s.y, mouse.x - s.x) - s.dir; b.translate(-15 + Math.cos(a) * 5, Math.sin(a) * 4); b.beginPath(); b.arc(0, 0, 7, 0, TAU); b.fill(); b.strokeStyle = INK; b.lineWidth = 2; b.stroke(); b.fillStyle = INK; b.beginPath(); b.arc(0, 0, 3.2, 0, TAU); b.fill(); }
-  b.restore();
+  c.globalAlpha = 1; requestAnimationFrame(frame);
 };
-const turn = (s, a, k) => { s.dir += Math.atan2(Math.sin(a - s.dir), Math.cos(a - s.dir)) * k; };
-const drawBug = (steps, now) => {
-  b.clearRect(0, 0, W, H); if (still) { herd.forEach(s => drawSpider(s, false)); return; }
-  const dt = Math.min(steps, 5) / 60;
-  for (const s of herd) {
-    if (s.dead) { // écrasée : une tache, puis elle revient
-      const k = (now - s.dead) / 3; if (k > 1) { s.dead = 0; s.y = -50; spot(s); continue; }
-      b.globalAlpha = Math.min(1, (1 - k) * 2); b.fillStyle = RED; b.beginPath(); for (let i = 0; i < 13; i++) { const a = i * 2.4 + s.ph, r = i ? 10 + i * 7 % 23 : 0, q = (i ? 3 + i * 5 % 6 : 15) * s.sc; b.moveTo(s.x + Math.cos(a) * r * s.sc + q, s.y + Math.sin(a) * r * s.sc); b.arc(s.x + Math.cos(a) * r * s.sc, s.y + Math.sin(a) * r * s.sc, q, 0, TAU); } b.fill(); b.globalAlpha = 1; continue;
-    }
-    let moving = false;
-    if (s.hang) { // pendue à son fil
-      const y = H * (.34 + .22 * Math.sin(now * .35 + s.ph)), v = y - s.y; s.y += v * Math.min(1, dt * 2); s.walk += Math.abs(v) * .004 + .02; s.x = s.tx + Math.sin(now * 1.1 + s.ph) * 7; s.dir = 1.57 + Math.sin(now * 1.1 + s.ph) * .12; moving = true;
-      b.strokeStyle = '#cfcdc6'; b.lineWidth = 1.3; b.beginPath(); b.moveTo(s.tx, 0); b.lineTo(s.x, s.y - 26 * s.sc); b.stroke();
-    } else {
-      const fx = s.x - mouse.x, fy = s.y - mouse.y, near = Math.hypot(fx, fy) < 110;
-      if (near && now > (s.fear || 0)) { s.fear = now + .8; spot(s); s.wait = 0; } const dx = s.tx - s.x, dy = s.ty - s.y, l = Math.hypot(dx, dy);
-      if (s.wait > 0) s.wait -= dt; else if (l < 10) { s.wait = .4 + Math.random() * 2.6; spot(s); }
-      else { const v = Math.min(l, s.speed * (now < (s.fear || 0) ? 3.4 : 1) * dt); turn(s, Math.atan2(dy, dx) + Math.sin(now * 2 + s.ph) * .25, Math.min(1, dt * 7)); s.x += Math.cos(s.dir) * v; s.y += Math.sin(s.dir) * v; s.x = s.side ? clamp(s.x, X0 + C + 18, W) : clamp(s.x, 0, X0 - 18); s.walk += v * .13 / s.sc; moving = true; }
-    }
-    drawSpider(s, moving);
-  }
-  const dx = mouse.x - pet.x, dy = mouse.y - pet.y, l = Math.hypot(dx, dy) || 1, v = l > 56 ? Math.min(5, (l - 56) * .06) * Math.min(steps, 4) : 0;
-  pet.x += dx / l * v; pet.y += dy / l * v; pet.walk += v * .12; turn(pet, Math.atan2(dy, dx), .16); drawSpider(pet, v > .2);
-};
+requestAnimationFrame(frame);
 
-let last = 0, prev = 0, idle = 2.5;
-const frame = ms => {
-  const now = ms / 1000, steps = clamp(Math.round((now - last) * 60), 1, 12); last = now; if (start === null) start = now;
-  glitch *= .93 ** steps; if (glitch < .01) glitch = 0;
-  // sans souris, la cible se promene : l'araignee et les yeux la suivent
-  if (!still && now > idle) { idle = now + 2 + Math.random() * 2.5; mouse.x = W * (.08 + Math.random() * .84); mouse.y = H * (.08 + Math.random() * .84); }
-  // appareil lent : on baisse la definition
-  const dt = now - prev; prev = now; if (dt < .25) slow = dt > .03 ? slow + 1 : Math.max(0, slow - 1);
-  if (slow > 45 && quality > .5) { slow = 0; quality *= .78; layout(); }
-  lamp.x += (mouse.x - lamp.x) * .09; lamp.y += (mouse.y - lamp.y) * .09;
-  drawHim(now); drawEyes(now); present(now); drawBug(steps, now); requestAnimationFrame(frame);
+// ---------- Phrases écrites puis effacées ----------
+const say = $('say'); let pi = 0;
+const talk = () => {
+  const s = PHRASES[pi++ % PHRASES.length]; let n = 0;
+  if (still) { say.textContent = s; return setTimeout(talk, 4000); }
+  const type = () => { say.textContent = s.slice(0, ++n); if (n < s.length) setTimeout(type, 70 + Math.random() * 60); else setTimeout(wipe, 2600); };
+  const wipe = () => { say.textContent = s.slice(0, --n); if (n > 0) setTimeout(wipe, 30); else setTimeout(talk, 400); };
+  type();
 };
-layout(); addEventListener('resize', layout); requestAnimationFrame(frame);
-
-// ---------- Écriture animée ----------
-$('name').innerHTML = [...'djudju'].map((c, i) => `<span class="l" aria-hidden="true" style="--i:${i}"><b>${c}</b></span>`).join('')
-  + [[12, 34, 5.2, 2], [27, 52, 6.4, 3.5], [84, 28, 4.6, 5]].map(([x, h, d, w]) => `<s class="drip" style="left:${x}%;top:84%;--h:${h}px;--d:${d}s;--w:${w}s"></s>`).join('');
-const RUNES = '†‡§¥¤ØÞЖѪ҂¶#%&?!';
-const write = (text, done) => { // les lettres se décodent une par une
-  let n = 0; const id = setInterval(() => {
-    n += .5; const k = Math.floor(n);
-    $('say').textContent = text.slice(0, k) + (k < text.length ? RUNES[Math.random() * RUNES.length | 0] : '');
-    if (k >= text.length) { clearInterval(id); setTimeout(done, 2600); }
-  }, 45);
-};
-const erase = done => { const id = setInterval(() => { const s = $('say').textContent; if (!s) { clearInterval(id); done(); } else $('say').textContent = s.slice(0, -1); }, 32); };
-const talk = i => write(PHRASES[i], () => erase(() => talk((i + 1) % PHRASES.length)));
-const curse = () => { const l = document.querySelectorAll('.l'), e = l[Math.random() * l.length | 0]; e.classList.add('x'); setTimeout(() => e.classList.remove('x'), 170); setTimeout(curse, 700 + Math.random() * 1800); };
-
-// ---------- Souris ----------
-addEventListener('pointermove', e => {
-  idle = performance.now() / 1000 + (e.pointerType === 'touch' ? 2.5 : 12); mouse.x = e.pageX; mouse.y = e.pageY; if (still || e.pointerType === 'touch') return;
-  $('main').style.setProperty('--tx', (e.clientX / innerWidth - .5) * -16 + 'px'); $('main').style.setProperty('--ty', (e.clientY / innerHeight - .5) * -10 + 'px');
-});
-addEventListener('pointerdown', e => {
-  idle = performance.now() / 1000 + (e.pointerType === 'touch' ? 2.5 : 12); mouse.x = e.pageX; mouse.y = e.pageY; const S = entered ? B : A, now = performance.now() / 1000;
-  for (const s of herd) if (!s.dead && Math.hypot(e.pageX - s.x, e.pageY - s.y) < 30 * Math.max(1, s.sc)) { s.dead = now; break; }
-  if (!e.target.closest('main,button,dialog') && Math.hypot(e.pageX - S.cx, e.pageY - S.cy) < 220 * S.z) { flick = now; glitch = .6; }
-});
 
 // ---------- Musique ----------
-let ctl = null, cur = 0, ready = false, want = false;
-const ICON = { play: 'M6 3l15 9-15 9z', pause: 'M5 3h5v18H5zM14 3h5v18h-5z' };
-const paintPlayer = () => {
-  document.querySelectorAll('[data-i]').forEach(t => t.setAttribute('aria-pressed', +t.dataset.i === cur)); $('tabs').classList.toggle('on', playing);
-  $('pp').setAttribute('aria-label', playing ? 'Pause' : 'Lecture'); $('pp').querySelector('path').setAttribute('d', playing ? ICON.pause : ICON.play);
-};
-const plain = () => { $('slot').innerHTML = `<iframe title="Lecteur Spotify" allow="autoplay; encrypted-media; clipboard-write" src="https://open.spotify.com/embed/track/${TRACKS[cur]}?theme=0"></iframe>`; $('pp').disabled = true; };
-const pick = i => { cur = i; glitch = .7; paintPlayer(); if (ctl) { ctl.loadUri('spotify:track:' + TRACKS[i]); ctl.play(); } else plain(); };
-document.querySelectorAll('[data-i]').forEach(t => t.onclick = () => pick(+t.dataset.i));
-$('pp').onclick = () => { if (ctl) ctl.togglePlay(); };
-window.onSpotifyIframeApiReady = api => api.createController($('embed'), { uri: 'spotify:track:' + TRACKS[0], width: '100%', height: 80, theme: 'dark' }, c => {
-  ctl = c; let ended = false;
-  c.addListener('ready', () => { ready = true; if (want) { want = false; c.play(); } });
-  c.addListener('playback_update', ({ data }) => {
-    playing = !data.isPaused; paintPlayer();
-    const end = data.duration > 0 && data.position >= data.duration - 400;
-    if (end && !ended) { ended = true; setTimeout(() => pick((cur + 1) % TRACKS.length), 600); }
-    if (!end) ended = false;
+let ctl = null, cur = 0, ready = false, want = false, playing = false;
+$('tabs').innerHTML = TRACKS.map((t, i) => `<button type="button" data-i="${i}"><b>${t.title}</b><small>${t.by}</small></button>`).join('') + '<button type="button" id="pp"><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg></button>';
+const tabs = document.querySelectorAll('[data-i]');
+const paint = () => { tabs.forEach((t, i) => t.setAttribute('aria-pressed', i === cur)); $('pp').setAttribute('aria-label', playing ? 'Pause' : 'Lecture'); $('pp').querySelector('path').setAttribute('d', playing ? 'M5 3h5v18H5zM14 3h5v18h-5z' : 'M6 3l15 9-15 9z'); };
+const plain = () => { $('slot').innerHTML = `<iframe title="Lecteur Spotify" allow="autoplay; encrypted-media; clipboard-write" src="https://open.spotify.com/embed/track/${TRACKS[cur].id}?theme=0"></iframe>`; $('pp').disabled = true; };
+const pick = i => { cur = i; paint(); if (ctl) { ctl.loadUri('spotify:track:' + TRACKS[i].id); ctl.play(); } else plain(); };
+tabs.forEach((t, i) => t.onclick = () => pick(i)); $('pp').onclick = () => { if (ctl) ctl.togglePlay(); }; paint();
+window.onSpotifyIframeApiReady = api => api.createController($('embed'), { uri: 'spotify:track:' + TRACKS[0].id, width: '100%', height: 80, theme: 'dark' }, k => {
+  ctl = k; let ended = false;
+  k.addListener('ready', () => { ready = true; if (want) { want = false; k.play(); } });
+  k.addListener('playback_update', ({ data }) => {
+    playing = !data.isPaused; paint(); const end = data.duration > 0 && data.position >= data.duration - 400;
+    if (end && !ended) { ended = true; setTimeout(() => pick((cur + 1) % TRACKS.length), 600); } if (!end) ended = false;
   });
 });
 const api = document.createElement('script'); api.src = 'https://open.spotify.com/embed/iframe-api/v1'; api.onerror = plain; document.body.append(api);
 
-// ---------- Entrée et liens ----------
+// ---------- Entrer ----------
 $('gate').onclick = () => {
-  if (tEnter !== null) return;
-  tEnter = performance.now() / 1000; glitch = .5; $('gate').classList.add('bite'); $('gate').disabled = true;
+  if (document.body.classList.contains('in')) return; document.body.classList.add('in'); $('gate').disabled = true; $('main').inert = false; fit();
+  if (yt && yt.seekTo) { yt.seekTo(CLIP.from, true); yt.playVideo(); } // le clip repart du début, net
   if (ready) ctl.play(); else want = true;
-  setTimeout(() => { entered = true; glitch = 1; nextFlick = performance.now() / 1000 + 10; $('main').inert = false; if (!still) { $('say').textContent = ''; setTimeout(() => talk(0), 1100); setTimeout(curse, 2500); } }, still ? 0 : 1200);
+  setTimeout(talk, still ? 0 : 1900);
+  if (!still) for (let i = 0; i < 46; i++) { const a = rnd(0, TAU), v = rnd(60, 420); puff(W / 2 + Math.cos(a) * 30, H / 2 + Math.sin(a) * 20, Math.cos(a) * v, Math.sin(a) * v, rnd(1.4, 2.6)); }
 };
-document.querySelectorAll('.links a').forEach(a => a.onclick = e => { e.preventDefault(); $('lg').href = a.href; $('lu').textContent = a.href.replace('https://', ''); $('leave').showModal(); });
-$('lg').onclick = $('lc').onclick = () => $('leave').close();
-$('leave').onclick = e => { if (e.target === $('leave')) $('leave').close(); };
 }
 </script>
 </body>
